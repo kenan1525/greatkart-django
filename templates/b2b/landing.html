@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load b2b_i18n %}
+{% block content %}
+{% include "b2b/_subnav.html" %}
+<section class="section-content padding-y">
+<div class="container">
+  <h2 class="mb-4">{% tr "Savunma ve Yan Sanayi B2B Platformu" "Defence & Subcontractor B2B Platform" %}</h2>
+  <div class="row">
+    <div class="col-md-6 mb-4"><div class="card h-100"><div class="card-body">
+      <h4>{% tr "Yurt Dışı Alıcılar" "International Buyers" %}</h4>
+      <p>{% tr "Ürün, parça, ekipman veya ambalaj ihtiyacınızı teknik şartname ile iletin; tedarik zinciri danışmanlığı ve ticari aracılık çerçevesinde değerlendirelim." "Submit your product, component, equipment or packaging requirement with a technical specification; we evaluate it within a sourcing-consultancy and commercial-intermediary framework." %}</p>
+      <a class="btn btn-primary" href="{% url 'b2b:rfq_new' %}">{% tr "Talep Gönder" "Submit a Request" %}</a>
+    </div></div></div>
+    <div class="col-md-6 mb-4"><div class="card h-100"><div class="card-body">
+      <h4>{% tr "Türkiye Yan Sanayi" "Turkish Subcontractors" %}</h4>
+      <p>{% tr "CNC, kalıp, ambalaj, plastik/metal aksam, elektronik ve balistik alanlarındaki kapasitenizi ve belgelerinizi kaydedin." "Register your capacity and certificates in CNC, tooling, packaging, plastic/metal parts, electronics and ballistics." %}</p>
+      <a class="btn btn-outline-primary" href="{% url 'b2b:profile_edit' %}">{% tr "Firmamı Kaydet" "Register My Company" %}</a>
+      <a class="btn btn-link" href="{% url 'b2b:network_list' %}">{% tr "Ağı İncele" "Browse Network" %} ({{ profile_count }})</a>
+    </div></div></div>
+  </div>
+  {% include "b2b/_disclaimer.html" %}
+</div>
+</section>
+{% endblock %}

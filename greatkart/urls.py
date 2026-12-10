@@ -30,6 +30,7 @@ urlpatterns = [
     path('cart/', include('carts.urls')),  # Sepet sayfası URL
     path('accounts/', include('accounts.urls')),  # Hesap işlemleri için URL
     path('orders/', include('orders.urls')),  # Sipariş sayfası URL
+    path('b2b/', include('b2b.urls')),  # B2B: RFQ ve yan sanayi ağı
 
      # ping endpoint inline
     path('ping/', lambda request: HttpResponse("pong"), name='ping'),

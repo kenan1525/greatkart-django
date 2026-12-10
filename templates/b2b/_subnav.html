@@ -1,0 +1,13 @@
+{% load b2b_i18n %}
+<nav class="bg-light border-bottom">
+  <div class="container d-flex flex-wrap align-items-center py-2">
+    <a class="mr-3 font-weight-bold" href="{% url 'b2b:landing' %}">B2B</a>
+    <a class="mr-3" href="{% url 'b2b:rfq_new' %}">{% tr "Tedarik Talebi (RFQ)" "Sourcing Request (RFQ)" %}</a>
+    <a class="mr-3" href="{% url 'b2b:network_list' %}">{% tr "Yan Sanayi Ağı" "Subcontractor Network" %}</a>
+    <a class="mr-3" href="{% url 'b2b:profile_edit' %}">{% tr "Firmamı Kaydet" "Register My Company" %}</a>
+    <span class="ml-auto">
+      <a href="{% url 'b2b:set_lang' 'tr' %}?next={{ request.path|urlencode }}" class="{% if b2b_lang == 'tr' %}font-weight-bold{% endif %}">TR</a> |
+      <a href="{% url 'b2b:set_lang' 'en' %}?next={{ request.path|urlencode }}" class="{% if b2b_lang == 'en' %}font-weight-bold{% endif %}">EN</a>
+    </span>
+  </div>
+</nav>

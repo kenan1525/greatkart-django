@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     'store',
     'carts',
     'orders',
+    'b2b',
     # 'storages',
 ]
 
@@ -83,6 +84,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'category.context_processors.menu_links',
                 'carts.context_processors.counter',
+                'b2b.context_processors.b2b_lang',
             ],
         },
     },
