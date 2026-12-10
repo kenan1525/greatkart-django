@@ -139,3 +139,46 @@ class ExistingRoutesTests(TestCase):
     def test_home_and_store_still_work(self):
         for name in ("home", "store"):
             self.assertEqual(self.client.get(reverse(name)).status_code, 200)
+
+
+S3_OVERRIDES = dict(
+    AWS_ACCESS_KEY_ID="AKIATESTTESTTESTTEST", AWS_SECRET_ACCESS_KEY="secret", AWS_STORAGE_BUCKET_NAME="test-bucket",
+    AWS_S3_REGION_NAME="eu-north-1", AWS_S3_SIGNATURE_VERSION="s3v4",
+    AWS_S3_ENDPOINT_URL="https://s3.eu-north-1.amazonaws.com", AWS_S3_ADDRESSING_STYLE="virtual", AWS_QUERYSTRING_EXPIRE=3600,
+    AWS_S3_FILE_OVERWRITE=False, AWS_DEFAULT_ACL=None, AWS_PRIVATE_PREFIXES=("b2b/",),
+    STORAGES={
+        "default": {"BACKEND": "greatkart.storage.MediaS3Storage"},
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    },
+)
+
+
+@override_settings(**S3_OVERRIDES)
+class S3StorageTests(TestCase):
+    def test_public_vs_private_urls(self):
+        from greatkart.storage import MediaS3Storage
+        st = MediaS3Storage()
+        pub = st.url("photos/products/a b.jpg")
+        self.assertEqual(pub, "https://test-bucket.s3.eu-north-1.amazonaws.com/photos/products/a%20b.jpg")
+        priv = st.url("b2b/rfq/2026/12/spec.pdf")
+        self.assertIn("X-Amz-Signature=", priv)
+        self.assertIn("X-Amz-Expires=3600", priv)
+        self.assertTrue(priv.startswith("https://test-bucket.s3.eu-north-1.amazonaws.com/b2b/rfq/2026/12/spec.pdf?"))
+
+    def test_rfq_attachment_goes_to_s3_and_is_private(self):
+        from greatkart.storage import MediaS3Storage
+        saved = {}
+
+        def fake_save(self, name, content):
+            saved[name] = content.read()
+            return name
+
+        with mock.patch.object(MediaS3Storage, "_save", fake_save), \
+                mock.patch.object(MediaS3Storage, "exists", return_value=False):
+            data = {**RFQ, "attachment": SimpleUploadedFile("spec.pdf", b"%PDF-1.4 test", content_type="application/pdf")}
+            r = self.client.post(reverse("b2b:rfq_new"), data)
+            self.assertRedirects(r, reverse("b2b:rfq_thanks"), fetch_redirect_response=False)
+            obj = SourcingRequest.objects.get()
+            self.assertTrue(obj.attachment.name.startswith("b2b/rfq/"))
+            self.assertEqual(list(saved), [obj.attachment.name])
+            self.assertIn("X-Amz-Signature=", obj.attachment.url)

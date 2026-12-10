@@ -10,6 +10,9 @@ BASE_DIR = Path(__file__).resolve(strict=True).parent.parent
 # -----------------------
 def get_config(key, default=None, cast=str):
     try:
+        if default is None and cast is str:
+            # decouple would turn a missing key into the string 'None' (truthy!) - keep real None.
+            return config(key, default=None, cast=lambda v: v)
         return config(key, default=default, cast=cast)
     except Exception as e:
         print(f"HATA: {key} okunamadı. Detay: {e}", file=sys.stderr)
@@ -53,7 +56,6 @@ INSTALLED_APPS = [
     'carts',
     'orders',
     'b2b',
-    # 'storages',
 ]
 
 # -----------------------
@@ -134,16 +136,31 @@ AWS_SECRET_ACCESS_KEY = get_config('AWS_SECRET_ACCESS_KEY')
 AWS_STORAGE_BUCKET_NAME = get_config('AWS_STORAGE_BUCKET_NAME')
 AWS_S3_REGION_NAME = get_config('AWS_S3_REGION_NAME', default='eu-north-1')
 
-if AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY:
+MEDIA_ROOT = BASE_DIR / 'media'
+
+# Django 5.1 ignores DEFAULT_FILE_STORAGE; STORAGES is the setting that counts.
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+}
+MEDIA_URL = '/media/'
+
+TESTING = 'test' in sys.argv  # `manage.py test` must never write to a real bucket
+USE_S3 = bool(AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY and AWS_STORAGE_BUCKET_NAME) and not TESTING
+if USE_S3:
     AWS_S3_SIGNATURE_VERSION = 's3v4'
-    AWS_S3_FILE_OVERWRITE = False
-    AWS_DEFAULT_ACL = None
-    AWS_QUERYSTRING_AUTH = False
-    DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
+    # Regional endpoint: signed URLs must use the bucket's own regional host (global endpoint redirects break signatures).
+    AWS_S3_ENDPOINT_URL = f'https://s3.{AWS_S3_REGION_NAME}.amazonaws.com'
+    AWS_S3_ADDRESSING_STYLE = 'virtual'
+    AWS_S3_FILE_OVERWRITE = False        # never overwrite an existing key
+    AWS_DEFAULT_ACL = None               # no per-object ACLs (works with "ACLs disabled" buckets)
+    AWS_QUERYSTRING_EXPIRE = 3600        # signed (private) links live 1 hour
+    AWS_PRIVATE_PREFIXES = ('b2b/',)     # RFQ attachments + company documents stay private
+    STORAGES['default'] = {'BACKEND': 'greatkart.storage.MediaS3Storage'}
     MEDIA_URL = f'https://{AWS_STORAGE_BUCKET_NAME}.s3.{AWS_S3_REGION_NAME}.amazonaws.com/'
-else:
-    MEDIA_URL = '/media/'
-    MEDIA_ROOT = BASE_DIR / 'media'
+elif not TESTING and any([AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_STORAGE_BUCKET_NAME]):
+    print('WARNING: partial AWS S3 config (need AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and '
+          'AWS_STORAGE_BUCKET_NAME) - using local file storage.', file=sys.stderr)
 
 # -----------------------
 # EMAIL SETTINGS
@@ -155,7 +172,7 @@ EMAIL_USE_TLS = get_config('EMAIL_USE_TLS', default=True, cast=bool)
 EMAIL_HOST_USER = get_config('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = get_config('EMAIL_HOST_PASSWORD')
 EMAIL_TIMEOUT = get_config('EMAIL_TIMEOUT', default=10, cast=int)  # never hang a web request on SMTP
-DEFAULT_FROM_EMAIL = get_config('DEFAULT_FROM_EMAIL', default=EMAIL_HOST_USER)
+DEFAULT_FROM_EMAIL = get_config('DEFAULT_FROM_EMAIL', default=EMAIL_HOST_USER) or 'webmaster@localhost'
 SERVER_EMAIL = DEFAULT_FROM_EMAIL  # sender used for admin mails (Django default root@localhost is rejected by SMTP)
 
 # Admin notifications. ADMINS env: comma-separated addresses, e.g. "a@x.com,b@y.com".
