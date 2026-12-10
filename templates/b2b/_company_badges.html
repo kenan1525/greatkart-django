@@ -1,0 +1,3 @@
+{% load b2b_i18n %}
+{% if p.is_verified %}<span class="badge badge-success mr-1" title="{% tr 'DEVTÜRKS ekibi rehber bilgilerini inceledi; resmi onay değildir.' 'DEVTÜRKS staff reviewed the listing details; not an official approval.' %}"><i class="fa fa-check-circle"></i> {% tr "Doğrulanmış" "Verified" %}</span>
+{% else %}<span class="badge badge-light border mr-1">{% tr "Doğrulanmamış" "Unverified" %}</span>{% endif %}

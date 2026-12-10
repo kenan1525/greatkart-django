@@ -8,7 +8,7 @@ from django.urls import reverse
 
 from accounts.models import Account
 
-from .models import Capability, SourcingRequest, SubcontractorProfile
+from .models import Capability, Certification, SourcingRequest, SubcontractorProfile
 
 RFQ = {
     "company_name": "Acme Defence", "contact_name": "J. Doe", "contact_email": "j@acme.example",
@@ -182,3 +182,211 @@ class S3StorageTests(TestCase):
             self.assertTrue(obj.attachment.name.startswith("b2b/rfq/"))
             self.assertEqual(list(saved), [obj.attachment.name])
             self.assertIn("X-Amz-Signature=", obj.attachment.url)
+
+
+# ---------------------------------------------------------------- international directory / radar
+from datetime import timedelta
+
+from django.utils import timezone
+
+from .models import Opportunity
+
+
+def _company(name, **kw):
+    base = dict(company_name=name, city="X", contact_name="C", contact_email="c@x.example", status="approved")
+    base.update(kw)
+    return SubcontractorProfile.objects.create(**base)
+
+
+class DirectoryFilterTests(TestCase):
+    def setUp(self):
+        self.de = _company("Alpha GmbH", country="DE", industry="aerospace", website="https://alpha.example",
+                           is_verified=True, capabilities_note="five-axis titanium milling")
+        self.tr = _company("Beta Makine", country="TR", industry="precision_cnc")
+        self.pending = _company("Hidden Ltd", country="DE", industry="aerospace", status="pending")
+        self.cert = Certification.objects.get(code="NADCAP")
+        self.de.certifications.add(self.cert)
+        self.url = reverse("b2b:network_list")
+
+    def test_new_fields_and_seed(self):
+        self.assertEqual(self.tr.country, "TR")
+        self.assertFalse(self.tr.is_verified)
+        self.assertTrue(Certification.objects.filter(code="NADCAP").exists())
+
+    def test_country_industry_cert_verified_keyword_filters(self):
+        def names(**params):
+            r = self.client.get(self.url, params)
+            return {p.company_name for p in r.context["page"]}
+        self.assertEqual(names(), {"Alpha GmbH", "Beta Makine"})
+        self.assertEqual(names(country="DE"), {"Alpha GmbH"})
+        self.assertEqual(names(industry="precision_cnc"), {"Beta Makine"})
+        self.assertEqual(names(cert="NADCAP"), {"Alpha GmbH"})
+        self.assertEqual(names(verified="1"), {"Alpha GmbH"})
+        self.assertEqual(names(verified="0"), {"Beta Makine"})
+        self.assertEqual(names(q="titanium"), {"Alpha GmbH"})
+        self.assertEqual(names(country="DE", verified="0"), set())
+
+    def test_unapproved_never_listed(self):
+        self.assertNotContains(self.client.get(self.url), "Hidden Ltd")
+        self.assertEqual(self.client.get(reverse("b2b:network_detail", args=[self.pending.slug])).status_code, 404)
+
+    def test_card_links_official_site_and_rfq(self):
+        page = self.client.get(self.url)
+        self.assertContains(page, 'href="https://alpha.example"')
+        self.assertContains(page, "noopener")
+        self.assertContains(page, f"{reverse('b2b:rfq_new')}?to={self.de.slug}")
+        self.assertContains(page, "Doğrulanmış")
+        self.assertContains(page, "Doğrulanmamış")
+
+    def test_detail_declares_not_legal_certificate(self):
+        self.de.eu_based = True; self.de.export_control_declared = True
+        self.de.eu_compliance_note = "Self-assessed under EU dual-use regulation"; self.de.save()
+        page = self.client.get(self.de.get_absolute_url())
+        self.assertContains(page, "Self-assessed under EU dual-use regulation")
+        self.assertContains(page, "doğrulanmış bir hukuki sertifika değildir")
+        self.client.get(reverse("b2b:set_lang", args=["en"]))
+        self.assertContains(self.client.get(self.de.get_absolute_url()), "not a verified legal certificate")
+
+    def test_javascript_website_rejected(self):
+        from django.core.exceptions import ValidationError
+        p = _company("Evil", website="javascript:alert(1)")
+        with self.assertRaises(ValidationError):
+            p.full_clean()
+        p.website = "ftp://x.example/a"
+        with self.assertRaises(ValidationError):
+            p.full_clean()
+
+    def test_owner_cannot_self_verify_and_edit_clears_verification(self):
+        user = Account.objects.create_user("A", "B", "ab", "ab@x.example", "pw12345!")
+        user.is_active = True; user.save()
+        self.client.force_login(user)
+        data = {"company_name": "Own Co", "country": "PL", "city": "Gdańsk", "contact_name": "A",
+                "contact_email": "ab@x.example", "is_verified": "on"}
+        self.client.post(reverse("b2b:profile_edit"), data)
+        p = SubcontractorProfile.objects.get(owner=user)
+        self.assertEqual(p.country, "PL")
+        self.assertFalse(p.is_verified)
+        SubcontractorProfile.objects.filter(pk=p.pk).update(status="approved", is_verified=True)
+        self.client.post(reverse("b2b:profile_edit"), {**data, "city": "Gdynia"})
+        p.refresh_from_db()
+        self.assertEqual((p.status, p.is_verified), ("pending", False))
+
+
+class RFQTargetingTests(TestCase):
+    def setUp(self):
+        self.co = _company("Alpha GmbH", country="DE", industry="aerospace")
+        self.pending = _company("Hidden", status="pending")
+
+    def test_prefill_from_company(self):
+        r = self.client.get(reverse("b2b:rfq_new"), {"to": self.co.slug})
+        self.assertContains(r, "Alpha GmbH")
+        form = r.context["form"]
+        self.assertEqual(form.initial["target"], self.co.slug)
+        self.assertEqual(form.initial["target_country"], "DE")
+
+    def test_unapproved_target_ignored(self):
+        r = self.client.get(reverse("b2b:rfq_new"), {"to": self.pending.slug})
+        self.assertNotContains(r, "Hidden")
+
+    @override_settings(RFQ_NOTIFY_EMAILS=["ops@devturks.example"])
+    def test_submit_stores_target_and_still_mails(self):
+        self.client.post(reverse("b2b:rfq_new"), {**RFQ, "target": self.co.slug})
+        obj = SourcingRequest.objects.get()
+        self.assertEqual((obj.target_profile, obj.target_country, obj.target_industry), (self.co, "DE", "aerospace"))
+        self.assertIn("Alpha GmbH", mail.outbox[0].body)
+
+    def test_submit_without_target_still_works_and_pending_target_not_stored(self):
+        self.client.post(reverse("b2b:rfq_new"), {**RFQ, "target_country": "FR"})
+        self.client.post(reverse("b2b:rfq_new"), {**RFQ, "title": "Two", "target": self.pending.slug})
+        a, b = SourcingRequest.objects.order_by("id")
+        self.assertEqual((a.target_country, a.target_profile), ("FR", None))
+        self.assertIsNone(b.target_profile)
+
+    def test_bad_target_country_rejected(self):
+        self.client.post(reverse("b2b:rfq_new"), {**RFQ, "target_country": "ZZ"})
+        self.assertEqual(SourcingRequest.objects.count(), 0)
+
+
+class OpportunityTests(TestCase):
+    def setUp(self):
+        today = timezone.localdate()
+        self.ext = Opportunity.objects.create(
+            title="Prime call: landing gear brackets", source_type="external_call", issuer="Prime Corp",
+            country="FR", industry="aerospace", deadline=today + timedelta(days=10),
+            source_url="https://primes.example/call/1", is_published=True)
+        self.own = Opportunity.objects.create(title="DevTürks harness RFQ", source_type="devturks_rfq",
+                                              country="TR", industry="electronics_avionics", is_published=True)
+        self.old = Opportunity.objects.create(title="Expired call", source_type="external_call", country="DE",
+                                              deadline=today - timedelta(days=1), source_url="https://o.example/x", is_published=True)
+        self.draft = Opportunity.objects.create(title="Draft call", source_type="external_call", country="DE",
+                                                source_url="https://o.example/d", is_published=False)
+        self.url = reverse("b2b:opportunities")
+
+    def _titles(self, **params):
+        return {o.title for o in self.client.get(self.url, params).context["page"]}
+
+    def test_listing_hides_expired_and_unpublished(self):
+        self.assertEqual(self._titles(), {self.ext.title, self.own.title})
+        self.assertIn("Expired call", self._titles(show="all"))
+        self.assertNotIn("Draft call", self._titles(show="all"))
+
+    def test_filters(self):
+        self.assertEqual(self._titles(country="FR"), {self.ext.title})
+        self.assertEqual(self._titles(industry="electronics_avionics"), {self.own.title})
+        self.assertEqual(self._titles(source="devturks_rfq"), {self.own.title})
+        self.assertEqual(self._titles(q="Prime"), {self.ext.title})
+
+    def test_external_goes_to_official_source_internal_to_rfq(self):
+        page = self.client.get(self.url)
+        self.assertContains(page, 'href="https://primes.example/call/1"')
+        self.assertContains(page, 'rel="nofollow noopener noreferrer"')
+        self.assertContains(page, f"{reverse('b2b:rfq_new')}?country=TR")
+
+    def test_external_requires_source_url(self):
+        from django.core.exceptions import ValidationError
+        with self.assertRaises(ValidationError):
+            Opportunity(title="x", source_type="external_call").full_clean()
+        with self.assertRaises(ValidationError):
+            Opportunity(title="x", source_type="external_call", source_url="javascript:alert(1)").full_clean()
+
+    def test_empty_state_and_language(self):
+        Opportunity.objects.all().delete()
+        self.assertContains(self.client.get(self.url), "açık fırsat yok")
+        self.client.get(reverse("b2b:set_lang", args=["en"]))
+        self.assertContains(self.client.get(self.url), "No open opportunities")
+
+
+class HomeAndNavTests(TestCase):
+    def test_home_positioning_tr_en(self):
+        _company("Alpha GmbH", country="DE", is_verified=True)
+        Opportunity.objects.create(title="Open call", source_type="external_call", country="PL",
+                                   source_url="https://o.example/p", is_published=True)
+        home = self.client.get(reverse("home"))
+        self.assertContains(home, "DEVTÜRKS — Global Defense &amp; Aerospace Network")
+        self.assertContains(home, "Discover. Connect. Collaborate.")
+        for name in ("Almanya", "Fransa", "İtalya", "Polonya", "Çekya", "Güney Kore", "Birleşik Krallık", "Japonya", "Türkiye"):
+            self.assertContains(home, name)
+        self.assertContains(home, "Alpha GmbH")
+        self.assertContains(home, "Open call")
+        self.assertContains(home, f"{reverse('b2b:network_list')}?country=DE")
+        self.assertContains(home, "bağımsız bir keşif ve iş geliştirme ağıdır")
+        self.client.get(reverse("b2b:set_lang", args=["en"]))
+        home = self.client.get(reverse("home"))
+        for text in ("Germany", "United Kingdom", "South Korea", "independent discovery and business-development network",
+                     "Supplier Directory", "RFQ Center", "Opportunity Radar", "Register My Company", "About Us"):
+            self.assertContains(home, text)
+
+    def test_menu_and_footer_in_both_languages(self):
+        for lang, labels in (("tr", ["Tedarikçi Rehberi", "RFQ Merkezi", "Fırsat Radarı", "Firmamı Kaydet", "Hakkımızda"]),
+                             ("en", ["Supplier Directory", "RFQ Center", "Opportunity Radar", "Register My Company", "About Us"])):
+            self.client.get(reverse("b2b:set_lang", args=[lang]))
+            page = self.client.get(reverse("about")).content.decode()
+            footer = page[page.index("<footer"):]
+            for label in labels:
+                self.assertIn(label, page)
+                self.assertIn(label, footer)
+            self.assertIn(reverse("b2b:opportunities"), footer)
+
+    def test_all_pages_render(self):
+        for name in ("b2b:landing", "b2b:rfq_new", "b2b:network_list", "b2b:opportunities", "home", "about", "store"):
+            self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)

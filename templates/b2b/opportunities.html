@@ -1,0 +1,65 @@
+{% extends "base.html" %}{% load b2b_i18n %}
+{% block title %}{% tr "Fırsat Radarı" "Opportunity Radar" %} | DEVTÜRKS{% endblock %}
+{% block content %}
+{% include "b2b/_subnav.html" %}
+<section class="section-content b2b-page"><div class="container">
+  <div class="b2b-page-head">
+    <h1 class="h3">{% tr "Fırsat Radarı" "Opportunity Radar" %}</h1>
+    <p class="lead">{% tr "Ana yüklenici ve kurumların kamuya açık tedarikçi çağrıları ile DEVTÜRKS RFQ fırsatları. Harici çağrılarda başvuru her zaman resmi kaynak üzerinden yapılır." "Publicly announced supplier calls from prime contractors and agencies, plus DEVTÜRKS RFQ opportunities. For external calls, applications are always made through the official source." %}</p>
+  </div>
+  <div class="b2b-card mb-4"><div class="card-body py-3">
+  <form method="get" class="form-row align-items-center b2b-form">
+    <div class="col-md-3 my-1"><input class="form-control" name="q" value="{{ f.q }}" placeholder="{% tr 'Anahtar kelime' 'Keyword' %}" aria-label="{% tr 'Anahtar kelime' 'Keyword' %}"></div>
+    <div class="col-md-2 my-1"><select class="form-control custom-select" name="country" aria-label="{% tr 'Ülke' 'Country' %}">
+      <option value="">{% tr "Tüm ülkeler" "All countries" %}</option>
+      {% for code, names in countries %}<option value="{{ code }}" {% if f.country == code %}selected{% endif %}>{% country_name code %}</option>{% endfor %}
+    </select></div>
+    <div class="col-md-3 my-1"><select class="form-control custom-select" name="industry" aria-label="{% tr 'Sektör' 'Sector' %}">
+      <option value="">{% tr "Tüm sektörler" "All sectors" %}</option>
+      {% for code, names in industries %}<option value="{{ code }}" {% if f.industry == code %}selected{% endif %}>{% industry_name code %}</option>{% endfor %}
+    </select></div>
+    <div class="col-md-2 my-1"><select class="form-control custom-select" name="source" aria-label="{% tr 'Kaynak' 'Source' %}">
+      <option value="">{% tr "Tüm kaynaklar" "All sources" %}</option>
+      {% for value, label in source_types %}<option value="{{ value }}" {% if f.source == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></div>
+    <div class="col-md-2 my-1"><button class="btn btn-primary btn-block">{% tr "Filtrele" "Filter" %}</button></div>
+    <div class="col-12 my-1"><div class="form-check"><input class="form-check-input" type="checkbox" name="show" value="all" id="showAll" {% if f.show == "all" %}checked{% endif %}><label class="form-check-label small" for="showAll">{% tr "Süresi dolanları da göster" "Include expired" %}</label></div></div>
+  </form>
+  </div></div>
+  <div class="row">
+  {% for o in page %}
+    <div class="col-md-6 mb-4"><div class="b2b-card hover h-100"><div class="card-body d-flex flex-column">
+      <div class="mb-2">
+        <span class="badge {% if o.is_external %}badge-warning{% else %}badge-primary{% endif %} mr-1">{{ o.get_source_type_display }}</span>
+        <span class="badge badge-light border mr-1">{% country_name o.country %}</span>
+        {% if o.industry %}<span class="badge badge-info mr-1">{% industry_name o.industry %}</span>{% endif %}
+      </div>
+      <h5 class="mb-1">{{ o.title }}</h5>
+      {% if o.issuer %}<div class="text-muted small mb-2">{{ o.issuer }}</div>{% endif %}
+      {% if o.summary %}<p class="small">{{ o.summary|linebreaksbr|truncatechars:300 }}</p>{% endif %}
+      <div class="small mb-3 {% if not o.is_open %}text-danger{% else %}text-muted{% endif %}"><i class="far fa-calendar-alt mr-1"></i>
+        {% if o.deadline %}{% tr "Son başvuru:" "Deadline:" %} {{ o.deadline|date:"Y-m-d" }}{% if not o.is_open %} ({% tr "süresi doldu" "expired" %}){% endif %}{% else %}{% tr "Son tarih belirtilmemiş" "No deadline stated" %}{% endif %}</div>
+      <div class="mt-auto">
+        {% if o.is_external %}
+          <a class="btn btn-sm btn-primary" href="{{ o.source_url }}" rel="nofollow noopener noreferrer" target="_blank">{% tr "Resmi kaynağa git" "Go to official source" %} <i class="fa fa-external-link-alt"></i></a>
+        {% else %}
+          <a class="btn btn-sm btn-danger" href="{% url 'b2b:rfq_new' %}?country={{ o.country|urlencode }}{% if o.industry %}&amp;industry={{ o.industry|urlencode }}{% endif %}&amp;product={{ o.title|urlencode }}">{% tr "RFQ ile yanıtla" "Respond via RFQ" %}</a>
+          {% if o.source_url %}<a class="btn btn-sm btn-link" href="{{ o.source_url }}" rel="nofollow noopener noreferrer" target="_blank">{% tr "Kaynak" "Source" %} <i class="fa fa-external-link-alt"></i></a>{% endif %}
+        {% endif %}
+      </div>
+    </div></div></div>
+  {% empty %}
+    <div class="col-12"><div class="b2b-card"><div class="card-body text-center text-muted">{% tr "Şu anda yayınlanmış açık fırsat yok." "No open opportunities are published at the moment." %}</div></div></div>
+  {% endfor %}
+  </div>
+  {% if page.has_other_pages %}
+  <nav aria-label="pagination"><ul class="pagination justify-content-center">
+    {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?{{ qs }}&page={{ page.previous_page_number }}">&laquo;</a></li>{% endif %}
+    <li class="page-item disabled"><span class="page-link">{{ page.number }} / {{ page.paginator.num_pages }}</span></li>
+    {% if page.has_next %}<li class="page-item"><a class="page-link" href="?{{ qs }}&page={{ page.next_page_number }}">&raquo;</a></li>{% endif %}
+  </ul></nav>
+  {% endif %}
+  <div class="b2b-disclaimer"><p class="small text-muted">{% tr "Harici çağrılar ilgili kurum veya ana yüklenicinin resmi kaynağından derlenir; DEVTÜRKS bu çağrıların tarafı, yayıncısı veya başvuru kanalı değildir. Güncel şartlar için her zaman resmi kaynağı kontrol edin." "External calls are compiled from the issuing agency's or prime contractor's official source; DEVTÜRKS is not a party to, publisher of, or application channel for these calls. Always check the official source for current terms." %}</p></div>
+  {% include "b2b/_disclaimer.html" %}
+</div></section>
+{% endblock %}

@@ -1,5 +1,7 @@
 from django import template
 
+from ..choices import COUNTRIES, INDUSTRIES, localized
+
 register = template.Library()
 
 
@@ -27,3 +29,13 @@ def product_title(value):
             w = first + rest
         out.append(w)
     return " ".join(out)
+
+
+@register.simple_tag(takes_context=True)
+def country_name(context, code):
+    return localized(COUNTRIES, code, context.get("b2b_lang", "tr"))
+
+
+@register.simple_tag(takes_context=True)
+def industry_name(context, code):
+    return localized(INDUSTRIES, code, context.get("b2b_lang", "tr"))

@@ -3,23 +3,36 @@
 {% block content %}
 {% include "b2b/_subnav.html" %}
 <section class="section-content b2b-page"><div class="container" style="max-width:860px">
-  <a href="{% url 'b2b:network_list' %}" class="small">&laquo; {% tr "Ağa dön" "Back to network" %}</a>
+  <a href="{% url 'b2b:network_list' %}" class="small">&laquo; {% tr "Rehbere dön" "Back to directory" %}</a>
   <div class="b2b-page-head mt-3">
-    <h1 class="h3">{{ p.company_name }}</h1>
-    <p class="lead"><i class="fa fa-map-marker-alt mr-1"></i>{{ p.city }}{% if p.province %}, {{ p.province }}{% endif %}{% if p.employee_range %} · {{ p.employee_range }} {% tr "çalışan" "employees" %}{% endif %}</p>
+    <h1 class="h3">{{ p.company_name }} {% include "b2b/_company_badges.html" %}</h1>
+    <p class="lead"><i class="fa fa-map-marker-alt mr-1"></i>{% if p.city %}{{ p.city }}{% if p.province %}, {{ p.province }}{% endif %}, {% endif %}{% country_name p.country %}{% if p.industry %} · {% industry_name p.industry %}{% endif %}{% if p.employee_range %} · {{ p.employee_range }} {% tr "çalışan" "employees" %}{% endif %}</p>
+  </div>
+  <div class="mb-3">
+    <a class="btn btn-danger" href="{% url 'b2b:rfq_new' %}?to={{ p.slug|urlencode }}">{% tr "Bu firmaya RFQ gönder" "Send an RFQ to this company" %}</a>
+    {% if p.website %}<a class="btn btn-outline-primary" href="{{ p.website }}" rel="nofollow noopener noreferrer" target="_blank">{% tr "Resmi web sitesi" "Official website" %} <i class="fa fa-external-link-alt"></i></a>{% endif %}
   </div>
   <div class="b2b-card mb-4"><div class="card-body">
     {% if p.description %}<p>{{ p.description|linebreaksbr }}</p>{% endif %}
-    <h5 class="mt-3">{% tr "Kapasiteler" "Capabilities" %}</h5>
+    <h5 class="mt-3">{% tr "Kabiliyetler" "Capabilities" %}</h5>
     <p class="b2b-tags">{% for c in p.capabilities.all %}<span class="badge badge-primary mr-1">{% cap_name c %}</span>{% endfor %}</p>
+    {% if p.capabilities_note %}<p>{{ p.capabilities_note|linebreaksbr }}</p>{% endif %}
     {% if p.certifications.exists %}<h5>{% tr "Belgeler" "Certifications" %}</h5>
     <p class="b2b-tags">{% for c in p.certifications.all %}<span class="badge badge-secondary mr-1">{{ c.code }}</span>{% endfor %}</p>{% endif %}
     {% if p.machine_park %}<h5>{% tr "Makine Parkuru" "Machine Park" %}</h5><p>{{ p.machine_park|linebreaksbr }}</p>{% endif %}
     {% if p.monthly_capacity %}<h5>{% tr "Aylık Kapasite" "Monthly Capacity" %}</h5><p>{{ p.monthly_capacity }}</p>{% endif %}
+    {% if p.eu_based or p.export_control_declared or p.eu_compliance_note %}
+    <h5>{% tr "AB / İhracat Kontrolü Beyanı (firma beyanı)" "EU / Export-Control Declaration (company statement)" %}</h5>
+    <ul>
+      {% if p.eu_based %}<li>{% tr "Firma AB merkezli olduğunu beyan etmektedir." "The company declares it is EU-based." %}</li>{% endif %}
+      {% if p.export_control_declared %}<li>{% tr "Firma ihracat kontrolü / mevzuat uyumu beyanında bulunmuştur." "The company has made an export-control / regulatory compliance declaration." %}</li>{% endif %}
+    </ul>
+    {% if p.eu_compliance_note %}<p>{{ p.eu_compliance_note|linebreaksbr }}</p>{% endif %}
+    <p class="small text-muted">{% tr "Bu bilgiler beyan/değerlendirme notudur; doğrulanmış bir hukuki sertifika değildir." "This information is a declaration / assessment note, not a verified legal certificate." %}</p>
+    {% endif %}
     {% if docs %}<h5>{% tr "Doğrulanmış Belgeler" "Verified Documents" %}</h5><ul>{% for d in docs %}<li>{{ d.title }}</li>{% endfor %}</ul>{% endif %}
-    {% if p.website %}<p class="mb-0"><a href="{{ p.website }}" rel="nofollow noopener" target="_blank">{{ p.website }}</a></p>{% endif %}
   </div></div>
-  <div class="alert alert-secondary">{% tr "İletişim bilgileri gizlidir; eşleştirme DEVTÜRKS üzerinden yapılır." "Contact details are private; introductions are made through DEVTÜRKS." %}
-    <a href="{% url 'b2b:rfq_new' %}">{% tr "Talep gönder" "Submit a request" %}</a></div>
+  <div class="alert alert-secondary">{% tr "İletişim bilgileri gizlidir; eşleştirme DEVTÜRKS üzerinden yapılır." "Contact details are private; introductions are made through DEVTÜRKS." %}</div>
+  {% include "b2b/_directory_note.html" %}
 </div></section>
 {% endblock %}

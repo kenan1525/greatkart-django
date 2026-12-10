@@ -2,11 +2,13 @@ import secrets
 
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
 
-from .validators import validate_upload
+from .choices import COUNTRY_CHOICES, INDUSTRY_CHOICES
+from .validators import validate_http_url, validate_upload
 
 
 class Capability(models.Model):
@@ -61,8 +63,11 @@ class SubcontractorProfile(models.Model):
     slug = models.SlugField(max_length=180, unique=True, blank=True)
     city = models.CharField(max_length=80)
     province = models.CharField(max_length=80, blank=True)
-    website = models.URLField(blank=True)
+    country = models.CharField(max_length=2, choices=COUNTRY_CHOICES, default="TR", db_index=True)
+    industry = models.CharField(max_length=24, choices=INDUSTRY_CHOICES, blank=True, db_index=True)
+    website = models.URLField(blank=True, validators=[validate_http_url])
     description = models.TextField(blank=True, help_text="Public. TR or EN.")
+    capabilities_note = models.TextField(blank=True, help_text="Public. Production & engineering capabilities, free text.")
     capabilities = models.ManyToManyField(Capability, related_name="profiles", blank=True)
     certifications = models.ManyToManyField(Certification, related_name="profiles", blank=True)
     machine_park = models.TextField(blank=True, help_text="Machines / equipment list (public).")
@@ -75,6 +80,15 @@ class SubcontractorProfile(models.Model):
     contact_name = models.CharField(max_length=120)
     contact_email = models.EmailField()
     contact_phone = models.CharField(max_length=40, blank=True)
+
+    # Compliance information is the company's own declaration, NOT a verified legal certificate.
+    eu_based = models.BooleanField(default=False, help_text="Company states it is headquartered in the EU (self-declared).")
+    export_control_declared = models.BooleanField(
+        default=False, help_text="Company declares it operates under applicable export-control rules (self-declared).")
+    eu_compliance_note = models.TextField(blank=True, help_text="Public. Company's own statement / assessment note, not a legal certificate.")
+
+    # Set by DEVTÜRKS staff only. Means the listing details were reviewed; NOT an audit, endorsement or legal approval.
+    is_verified = models.BooleanField(default=False, db_index=True)
 
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING, db_index=True)
     admin_notes = models.TextField(blank=True)
@@ -165,6 +179,12 @@ class SourcingRequest(models.Model):
     country = models.CharField(max_length=80)
     website = models.URLField(blank=True)
 
+    # Optional targeting (directory -> RFQ, or free choice of market / sector)
+    target_country = models.CharField(max_length=2, choices=COUNTRY_CHOICES, blank=True)
+    target_industry = models.CharField(max_length=24, choices=INDUSTRY_CHOICES, blank=True)
+    target_profile = models.ForeignKey(
+        "SubcontractorProfile", null=True, blank=True, on_delete=models.SET_NULL, related_name="rfqs")
+
     category = models.CharField(max_length=15, choices=Category.choices)
     title = models.CharField(max_length=160)
     description = models.TextField(help_text="Technical specification / intent note.")
@@ -186,3 +206,48 @@ class SourcingRequest(models.Model):
 
     def __str__(self):
         return f"{self.reference} - {self.company_name}"
+
+
+class Opportunity(models.Model):
+    """Public supplier calls / business opportunities. Admin curated; external calls always point to the official source."""
+
+    class SourceType(models.TextChoices):
+        DEVTURKS = "devturks_rfq", "DevTürks RFQ"
+        EXTERNAL = "external_call", "External Official Call"
+
+    title = models.CharField(max_length=200)
+    source_type = models.CharField(max_length=14, choices=SourceType.choices, default=SourceType.EXTERNAL, db_index=True)
+    issuer = models.CharField(max_length=160, blank=True, help_text="Prime contractor / agency that published the call.")
+    summary = models.TextField(blank=True, help_text="Short public summary (TR or EN).")
+    country = models.CharField(max_length=2, choices=COUNTRY_CHOICES, default="XX", db_index=True)
+    industry = models.CharField(max_length=24, choices=INDUSTRY_CHOICES, blank=True, db_index=True)
+    deadline = models.DateField(null=True, blank=True)
+    source_url = models.URLField(max_length=500, blank=True, validators=[validate_http_url],
+                                 help_text="Official application / call page. Required for external calls.")
+    is_published = models.BooleanField(default=False, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["deadline", "-created_at"]
+        verbose_name_plural = "opportunities"
+
+    def __str__(self):
+        return self.title
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.source_type == self.SourceType.EXTERNAL and not self.source_url:
+            raise ValidationError({"source_url": "An official source link is required for external calls."})
+
+    @property
+    def is_external(self):
+        return self.source_type == self.SourceType.EXTERNAL
+
+    @property
+    def is_open(self):
+        return self.deadline is None or self.deadline >= timezone.localdate()
+
+    @classmethod
+    def open_published(cls):
+        today = timezone.localdate()
+        return cls.objects.filter(is_published=True).filter(Q(deadline__isnull=True) | Q(deadline__gte=today))

@@ -3,49 +3,96 @@
 
 {% block content %}
 
-<section class="section-intro py-3">
+<!-- HERO -->
+<section class="dt-hero">
   <div class="container">
-    <div class="row">
-
-      <!-- Banner -->
-      <div class="col-12 col-md-4 mb-3">
-        <div class="banner-box d-flex flex-column justify-content-center text-center rounded">
-          <h4><b>{% tr "DEVTÜRKS'E HOŞ GELDİNİZ" "WELCOME TO DEVTÜRKS" %}</b></h4>
-          <p class="lead">{% tr "DEVTÜRKS; uluslararası savunma iş birliğini, görüşmeleri ve ülkeler arası stratejik ortaklıkları kolaylaştıran, kamu destekli bir platformdur." "DEVTÜRKS is a government-supported platform facilitating international defense cooperation, negotiations, and strategic partnerships between nations." %}
-</p>
-          <p class="lead">{% tr "İş birliklerinize katkı sağlamak için buradayız." "We are here to contribute to your cooperations." %}</p>
-
-          <div class="d-flex justify-content-center gap-4 mt-4">
-            <a class="btn btn-danger mx-2" href="{% url 'store' %}">{% tr 'BAŞLAYALIM' "LET'S BEGIN" %}</a>
-            <a class="btn btn-danger mx-2" href="{% url 'about' %}">{% tr "DESTEKÇİLERİMİZ" "WE ARE SUPPORTED BY" %}</a>
+    <div class="row align-items-center">
+      <div class="col-lg-8">
+        <p class="dt-eyebrow">{% tr "Discover. Connect. Collaborate." "Discover. Connect. Collaborate." %}</p>
+        <h1 class="dt-hero-title">DEVTÜRKS — Global Defense &amp; Aerospace Network</h1>
+        <p class="dt-hero-lead">{% tr "Savunma ve havacılık alanında tedarikçileri, alt yüklenicileri ve iş fırsatlarını keşfedin; doğru ortaklarla uyum odaklı bir çerçevede bağlanın." "Discover suppliers, subcontractors and business opportunities in defense and aerospace, and connect with the right partners within a compliance-first framework." %}</p>
+        <form action="{% url 'b2b:network_list' %}" method="get" class="dt-search">
+          <div class="input-group input-group-lg">
+            <input type="text" name="q" class="form-control" placeholder="{% tr 'Tedarikçi veya kabiliyet ara (ör. CNC, AS9100, kompozit)' 'Search suppliers or capabilities (e.g. CNC, AS9100, composites)' %}" aria-label="{% tr 'Tedarikçi / kabiliyet ara' 'Search suppliers / capabilities' %}">
+            <div class="input-group-append"><button class="btn btn-danger" type="submit"><i class="fa fa-search"></i> {% tr "Ara" "Search" %}</button></div>
           </div>
+        </form>
+        <div class="mt-3">
+          <a class="btn btn-danger mr-2 mb-2" href="{% url 'b2b:rfq_new' %}">{% tr "RFQ Gönder" "Submit an RFQ" %}</a>
+          <a class="btn btn-outline-light mr-2 mb-2" href="{% url 'b2b:network_list' %}">{% tr "Tedarikçi Rehberi" "Supplier Directory" %}</a>
+          <a class="btn btn-outline-light mb-2" href="{% url 'b2b:profile_edit' %}">{% tr "Firmamı Kaydet" "Register My Company" %}</a>
         </div>
       </div>
-
-      <!-- Slider -->
-      <div class="col-12 col-md-8 mb-3">
-        <div class="swiper-container slider-box rounded">
-          <div class="swiper-wrapper">
-            {% for slider in sliders %}
-            <div class="swiper-slide">
-              <img src="{{ slider.image.url }}" alt="{{ slider.title }}">
-            </div>
-            {% endfor %}
-          </div>
-
-          <div class="swiper-pagination"></div>
-          <div class="swiper-button-next"></div>
-          <div class="swiper-button-prev"></div>
-        </div>
-      </div>
-
     </div>
   </div>
 </section>
 
+<!-- PRIORITY COUNTRIES -->
+<section class="py-4">
+  <div class="container">
+    <h2 class="h5 dt-sec-title">{% tr "Öncelikli Ülkeler" "Priority Countries" %}</h2>
+    <div class="dt-countries">
+      {% for code, names, n in priority_countries %}
+      <a class="dt-country" href="{% url 'b2b:network_list' %}?country={{ code }}"><strong>{% country_name code %}</strong><span>{{ n }} {% tr "firma" "companies" %}</span></a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED PROFILES -->
+<section class="py-3">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-2">
+      <h2 class="h5 dt-sec-title mb-0">{% tr "Öne Çıkan Profiller" "Featured Profiles" %}</h2>
+      <a href="{% url 'b2b:network_list' %}" class="small">{% tr "Tümünü gör" "View all" %} ({{ profile_total }}) &raquo;</a>
+    </div>
+    <div class="row">
+      {% for p in featured_profiles %}
+      <div class="col-md-6 col-lg-4 mb-3"><div class="b2b-card hover h-100"><div class="card-body">
+        <h5 class="mb-1"><a href="{{ p.get_absolute_url }}">{{ p.company_name }}</a></h5>
+        <div class="text-muted small mb-2"><i class="fa fa-map-marker-alt mr-1"></i>{% country_name p.country %}{% if p.industry %} · {% industry_name p.industry %}{% endif %}</div>
+        <div class="mb-2">{% include "b2b/_company_badges.html" %}</div>
+        <div class="b2b-tags mb-3">{% for c in p.capabilities.all|slice:":3" %}<span class="badge badge-primary mr-1">{% cap_name c %}</span>{% endfor %}</div>
+        <a class="btn btn-sm btn-danger" href="{% url 'b2b:rfq_new' %}?to={{ p.slug|urlencode }}">{% tr "RFQ Gönder" "Send RFQ" %}</a>
+        <a class="btn btn-sm btn-outline-primary" href="{{ p.get_absolute_url }}">{% tr "Detay" "Details" %}</a>
+      </div></div></div>
+      {% empty %}
+      <div class="col-12"><div class="b2b-card"><div class="card-body text-center text-muted">{% tr "Henüz yayınlanmış profil yok. İlk firma siz olun." "No profiles published yet. Be the first company." %} <a href="{% url 'b2b:profile_edit' %}">{% tr "Firmamı Kaydet" "Register My Company" %}</a></div></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- OPEN OPPORTUNITIES -->
+<section class="py-3">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-2">
+      <h2 class="h5 dt-sec-title mb-0">{% tr "Açık Fırsatlar" "Open Opportunities" %}</h2>
+      <a href="{% url 'b2b:opportunities' %}" class="small">{% tr "Fırsat Radarı" "Opportunity Radar" %} &raquo;</a>
+    </div>
+    <div class="row">
+      {% for o in open_opportunities %}
+      <div class="col-md-6 mb-3"><div class="b2b-card hover h-100"><div class="card-body">
+        <span class="badge {% if o.is_external %}badge-warning{% else %}badge-primary{% endif %} mr-1">{{ o.get_source_type_display }}</span>
+        <span class="badge badge-light border">{% country_name o.country %}</span>
+        <h6 class="mt-2 mb-1">{{ o.title }}</h6>
+        <div class="small text-muted mb-2">{% if o.issuer %}{{ o.issuer }} · {% endif %}{% if o.deadline %}{{ o.deadline|date:"Y-m-d" }}{% endif %}</div>
+        {% if o.is_external %}<a class="btn btn-sm btn-primary" href="{{ o.source_url }}" rel="nofollow noopener noreferrer" target="_blank">{% tr "Resmi kaynağa git" "Go to official source" %} <i class="fa fa-external-link-alt"></i></a>
+        {% else %}<a class="btn btn-sm btn-danger" href="{% url 'b2b:rfq_new' %}?country={{ o.country|urlencode }}&amp;product={{ o.title|urlencode }}">{% tr "RFQ ile yanıtla" "Respond via RFQ" %}</a>{% endif %}
+      </div></div></div>
+      {% empty %}
+      <div class="col-12"><div class="b2b-card"><div class="card-body text-center text-muted">{% tr "Şu anda açık fırsat yayınlanmadı." "No open opportunities are published right now." %}</div></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<div class="container"><div class="b2b-disclaimer"><p class="small text-muted">{% tr "DEVTÜRKS bağımsız bir keşif ve iş geliştirme ağıdır; resmi bir kurum değildir. Kontrollü ürün ihracatı ve mevzuat uyumu faaliyet bazında değerlendirilir. Rehberde yer almak resmi veya hukuki onay anlamına gelmez." "DEVTÜRKS is an independent discovery and business-development network, not an official body. Controlled-product exports and regulatory compliance are assessed on an activity-by-activity basis. Being listed does not imply official or legal approval." %}</p></div></div>
+
 <!-- PRODUCTS -->
 <section class="section-products py-4">
   <div class="container">
+    <h2 class="h5 dt-sec-title">{% tr "Öne Çıkan Ürün ve Kabiliyetler" "Featured Products & Capabilities" %}</h2>
     <div class="row g-3">
       {% for product in products %}
       <div class="col-6 col-md-4">
@@ -72,23 +119,6 @@
 </section>
 
 <style>
-.banner-box {
-  height: 400px;
-  padding: 20px;
-  background: linear-gradient(to bottom right, rgb(123,125,245), rgb(221,130,240));
-}
-
-.slider-box {
-  height: 400px;
-}
-
-.slider-box img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 12px;
-}
-
 .product-card {
   background: #fff;
   border-radius: 16px;
@@ -126,53 +156,8 @@
 }
 
 @media (max-width: 576px) {
-  .banner-box { 
-    height: auto; 
-    min-height: 350px; 
-    padding: 40px 20px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  .slider-box { height: 320px; }
   .product-card img { height: 180px; }
 }
 </style>
 
 {% endblock content %}
-
-{% block extra_js %}
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-  new Swiper('.swiper-container', {
-    effect: 'cube',
-    grabCursor: true,
-    loop: true,
-
-    autoplay: {
-      delay: 2500,
-      disableOnInteraction: false
-    },
-
-    speed: 1500,
-
-    cubeEffect: {
-      shadow: true,
-      slideShadows: true,
-      shadowOffset: 20,
-      shadowScale: 0.94,
-    },
-
-    pagination: {
-      el: '.swiper-pagination',
-      clickable: true,
-    },
-
-    navigation: {
-      nextEl: '.swiper-button-next',
-      prevEl: '.swiper-button-prev',
-    }
-  });
-});
-</script>
-{% endblock %}

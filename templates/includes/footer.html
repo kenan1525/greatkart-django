@@ -5,7 +5,8 @@
     <div class="row">
       <div class="col-md-4 mb-4">
         <div class="footer-brand">DEV<span>TÜRKS</span></div>
-        <p class="small mt-2 mb-0">{% tr "Uluslararası alıcılar, üreticiler ve alt yükleniciler için ticari aracılık ve tedarik zinciri danışmanlığı." "Commercial intermediary and supply-chain consulting for international buyers, manufacturers and subcontractors." %}</p>
+        <p class="small mt-2 mb-0">{% tr "Küresel Savunma ve Havacılık Ağı — Keşfedin. Bağlanın. İş birliği yapın." "Global Defense & Aerospace Network — Discover. Connect. Collaborate." %}</p>
+        <p class="small mt-2 mb-0 text-muted">{% tr "DEVTÜRKS bağımsız bir keşif ve iş geliştirme ağıdır; resmi bir kurum değildir. Kontrollü ürün ihracatı ve mevzuat uyumu faaliyet bazında değerlendirilir." "DEVTÜRKS is an independent discovery and business-development network, not an official body. Controlled-product exports and regulatory compliance are assessed on an activity-by-activity basis." %}</p>
       </div>
       <div class="col-6 col-md-2 mb-4">
         <h6>{% tr "Platform" "Platform" %}</h6>
@@ -18,8 +19,9 @@
       <div class="col-6 col-md-3 mb-4">
         <h6>B2B</h6>
         <ul>
-          <li><a href="{% url 'b2b:rfq_new' %}">{% tr "Tedarik Talebi (RFQ)" "Sourcing Request (RFQ)" %}</a></li>
-          <li><a href="{% url 'b2b:network_list' %}">{% tr "Yan Sanayi Ağı" "Subcontractor Network" %}</a></li>
+          <li><a href="{% url 'b2b:network_list' %}">{% tr "Tedarikçi Rehberi" "Supplier Directory" %}</a></li>
+          <li><a href="{% url 'b2b:rfq_new' %}">{% tr "RFQ Merkezi" "RFQ Center" %}</a></li>
+          <li><a href="{% url 'b2b:opportunities' %}">{% tr "Fırsat Radarı" "Opportunity Radar" %}</a></li>
           <li><a href="{% url 'b2b:profile_edit' %}">{% tr "Firmamı Kaydet" "Register My Company" %}</a></li>
         </ul>
       </div>

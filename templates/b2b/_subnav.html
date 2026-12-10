@@ -1,9 +1,10 @@
 {% load b2b_i18n %}
 <nav class="b2b-subnav" aria-label="B2B">
   <div class="container">
-    <a class="brand {% if request.resolver_match.url_name == 'landing' %}active{% endif %}" href="{% url 'b2b:landing' %}">B2B</a>
-    <a class="{% if request.resolver_match.url_name == 'rfq_new' or request.resolver_match.url_name == 'rfq_thanks' %}active{% endif %}" href="{% url 'b2b:rfq_new' %}">{% tr "Tedarik Talebi (RFQ)" "Sourcing Request (RFQ)" %}</a>
-    <a class="{% if request.resolver_match.url_name == 'network_list' or request.resolver_match.url_name == 'network_detail' %}active{% endif %}" href="{% url 'b2b:network_list' %}">{% tr "Yan Sanayi Ağı" "Subcontractor Network" %}</a>
+    <a class="brand {% if request.resolver_match.url_name == 'landing' %}active{% endif %}" href="{% url 'b2b:landing' %}">{% tr "Ağ" "Network" %}</a>
+    <a class="{% if request.resolver_match.url_name == 'network_list' or request.resolver_match.url_name == 'network_detail' %}active{% endif %}" href="{% url 'b2b:network_list' %}">{% tr "Tedarikçi Rehberi" "Supplier Directory" %}</a>
+    <a class="{% if request.resolver_match.url_name == 'rfq_new' or request.resolver_match.url_name == 'rfq_thanks' %}active{% endif %}" href="{% url 'b2b:rfq_new' %}">{% tr "RFQ Merkezi" "RFQ Center" %}</a>
+    <a class="{% if request.resolver_match.url_name == 'opportunities' %}active{% endif %}" href="{% url 'b2b:opportunities' %}">{% tr "Fırsat Radarı" "Opportunity Radar" %}</a>
     <a class="{% if request.resolver_match.url_name == 'profile_edit' %}active{% endif %}" href="{% url 'b2b:profile_edit' %}">{% tr "Firmamı Kaydet" "Register My Company" %}</a>
   </div>
 </nav>

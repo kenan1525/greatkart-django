@@ -7,11 +7,13 @@
     <h1 class="h3">{% tr "Tedarik Talebi (RFQ)" "Sourcing Request (RFQ)" %}</h1>
     <p class="lead">{% tr "Talebiniz önce uyum incelemesinden geçer; ardından uygun üreticiler araştırılır." "Your request first goes through a compliance review; suitable manufacturers are then researched." %}</p>
   </div>
+  {% if target_profile %}<div class="alert alert-info">{% tr "Hedeflenen firma:" "Targeted company:" %} <strong>{{ target_profile.company_name }}</strong> ({% country_name target_profile.country %}) — <a href="{{ target_profile.get_absolute_url }}">{% tr "profil" "profile" %}</a></div>{% endif %}
   <div class="b2b-card"><div class="card-body">
   <form method="post" enctype="multipart/form-data" novalidate class="b2b-form">{% csrf_token %}
     {{ form.non_field_errors }}
     {% for field in form %}
-      {% if field.name == "website_url_confirm" %}<div aria-hidden="true">{{ field }}</div>
+      {% if field.is_hidden %}{{ field }}
+      {% elif field.name == "website_url_confirm" %}<div aria-hidden="true">{{ field }}</div>
       {% elif field.name == "accepted_terms" %}
         <div class="form-check mb-3">{{ field }} <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field.errors }}</div>
       {% else %}

@@ -1,37 +1,53 @@
 {% extends "base.html" %}{% load b2b_i18n %}
-{% block title %}{% tr "Yan Sanayi Ağı" "Subcontractor Network" %} | DEVTÜRKS{% endblock %}
+{% block title %}{% tr "Uluslararası Tedarikçi Rehberi" "International Supplier Directory" %} | DEVTÜRKS{% endblock %}
 {% block content %}
 {% include "b2b/_subnav.html" %}
 <section class="section-content b2b-page"><div class="container">
   <div class="b2b-page-head">
-    <h1 class="h3">{% tr "Yan Sanayi ve Alt Yüklenici Ağı" "Subcontractor Network" %}</h1>
-    <p class="lead">{% tr "Onaylı firmaları kapasite, belge ve şehre göre filtreleyin." "Filter approved companies by capability, certificate and city." %}</p>
+    <h1 class="h3">{% tr "Uluslararası Tedarikçi ve Alt Yüklenici Rehberi" "International Supplier & Subcontractor Directory" %}</h1>
+    <p class="lead">{% tr "Firmaları ülke, sektör, kabiliyet, belge ve doğrulama durumuna göre keşfedin." "Discover companies by country, sector, capability, certification and verification status." %}</p>
   </div>
   <div class="b2b-card mb-4"><div class="card-body py-3">
   <form method="get" class="form-row align-items-center b2b-form">
-    <div class="col-md-3 my-1"><input class="form-control" name="q" value="{{ f.q }}" placeholder="{% tr 'Ara…' 'Search…' %}" aria-label="{% tr 'Ara…' 'Search…' %}"></div>
-    <div class="col-md-3 my-1"><select class="form-control custom-select" name="cap" aria-label="{% tr 'Kapasite' 'Capability' %}">
-      <option value="">{% tr "Tüm kapasiteler" "All capabilities" %}</option>
+    <div class="col-md-4 my-1"><input class="form-control" name="q" value="{{ f.q }}" placeholder="{% tr 'Anahtar kelime (firma, kabiliyet, makine…)' 'Keyword (company, capability, machine…)' %}" aria-label="{% tr 'Anahtar kelime' 'Keyword' %}"></div>
+    <div class="col-md-2 my-1"><select class="form-control custom-select" name="country" aria-label="{% tr 'Ülke' 'Country' %}">
+      <option value="">{% tr "Tüm ülkeler" "All countries" %}</option>
+      {% for code, names in countries %}<option value="{{ code }}" {% if f.country == code %}selected{% endif %}>{% country_name code %}</option>{% endfor %}
+    </select></div>
+    <div class="col-md-3 my-1"><select class="form-control custom-select" name="industry" aria-label="{% tr 'Sektör' 'Sector' %}">
+      <option value="">{% tr "Tüm sektörler" "All sectors" %}</option>
+      {% for code, names in industries %}<option value="{{ code }}" {% if f.industry == code %}selected{% endif %}>{% industry_name code %}</option>{% endfor %}
+    </select></div>
+    <div class="col-md-3 my-1"><select class="form-control custom-select" name="cap" aria-label="{% tr 'Kabiliyet' 'Capability' %}">
+      <option value="">{% tr "Tüm kabiliyetler" "All capabilities" %}</option>
       {% for c in capabilities %}<option value="{{ c.slug }}" {% if f.cap == c.slug %}selected{% endif %}>{% cap_name c %}</option>{% endfor %}
     </select></div>
-    <div class="col-md-2 my-1"><select class="form-control custom-select" name="cert" aria-label="{% tr 'Belge' 'Certificate' %}">
-      <option value="">{% tr "Belge" "Certificate" %}</option>
+    <div class="col-md-3 my-1"><select class="form-control custom-select" name="cert" aria-label="{% tr 'Sertifika' 'Certification' %}">
+      <option value="">{% tr "Tüm sertifikalar" "All certifications" %}</option>
       {% for c in certifications %}<option value="{{ c.code }}" {% if f.cert == c.code %}selected{% endif %}>{{ c.code }}</option>{% endfor %}
     </select></div>
-    <div class="col-md-2 my-1"><select class="form-control custom-select" name="city" aria-label="{% tr 'Şehir' 'City' %}">
-      <option value="">{% tr "Şehir" "City" %}</option>
-      {% for c in cities %}<option value="{{ c }}" {% if f.city|lower == c|lower %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    <div class="col-md-3 my-1"><select class="form-control custom-select" name="verified" aria-label="{% tr 'Doğrulama' 'Verification' %}">
+      <option value="">{% tr "Doğrulama: tümü" "Verification: all" %}</option>
+      <option value="1" {% if f.verified == "1" %}selected{% endif %}>{% tr "Yalnızca doğrulanmış" "Verified only" %}</option>
+      <option value="0" {% if f.verified == "0" %}selected{% endif %}>{% tr "Doğrulanmamış" "Unverified" %}</option>
     </select></div>
-    <div class="col-md-2 my-1"><button class="btn btn-primary btn-block">{% tr "Filtrele" "Filter" %}</button></div>
+    <div class="col-md-3 my-1"><button class="btn btn-primary btn-block">{% tr "Filtrele" "Filter" %}</button></div>
+    <div class="col-md-3 my-1"><a class="btn btn-link btn-block" href="{% url 'b2b:network_list' %}">{% tr "Temizle" "Reset" %}</a></div>
   </form>
   </div></div>
   <div class="row">
   {% for p in page %}
-    <div class="col-md-6 col-lg-4 mb-4"><div class="b2b-card hover h-100"><div class="card-body">
+    <div class="col-md-6 col-lg-4 mb-4"><div class="b2b-card hover h-100"><div class="card-body d-flex flex-column">
       <h5 class="mb-1"><a href="{{ p.get_absolute_url }}">{{ p.company_name }}</a></h5>
-      <div class="text-muted small mb-3"><i class="fa fa-map-marker-alt mr-1"></i>{{ p.city }}{% if p.province %}, {{ p.province }}{% endif %}</div>
+      <div class="text-muted small mb-2"><i class="fa fa-map-marker-alt mr-1"></i>{% if p.city %}{{ p.city }}, {% endif %}{% country_name p.country %}</div>
+      <div class="mb-2">{% include "b2b/_company_badges.html" %}{% if p.industry %}<span class="badge badge-info mr-1">{% industry_name p.industry %}</span>{% endif %}</div>
       <div class="b2b-tags">{% for c in p.capabilities.all %}<span class="badge badge-primary mr-1">{% cap_name c %}</span>{% endfor %}</div>
-      <div class="b2b-tags mt-2">{% for c in p.certifications.all %}<span class="badge badge-secondary mr-1">{{ c.code }}</span>{% endfor %}</div>
+      <div class="b2b-tags mt-2 mb-3">{% for c in p.certifications.all %}<span class="badge badge-secondary mr-1">{{ c.code }}</span>{% endfor %}</div>
+      <div class="mt-auto">
+        <a class="btn btn-sm btn-danger" href="{% url 'b2b:rfq_new' %}?to={{ p.slug|urlencode }}">{% tr "RFQ Gönder" "Send RFQ" %}</a>
+        <a class="btn btn-sm btn-outline-primary" href="{{ p.get_absolute_url }}">{% tr "Detay" "Details" %}</a>
+        {% if p.website %}<a class="btn btn-sm btn-link" href="{{ p.website }}" rel="nofollow noopener noreferrer" target="_blank">{% tr "Resmi site" "Official site" %} <i class="fa fa-external-link-alt"></i></a>{% endif %}
+      </div>
     </div></div></div>
   {% empty %}
     <div class="col-12"><div class="b2b-card"><div class="card-body text-center text-muted">{% tr "Sonuç bulunamadı." "No results." %}</div></div></div>
@@ -44,6 +60,7 @@
     {% if page.has_next %}<li class="page-item"><a class="page-link" href="?{{ qs }}&page={{ page.next_page_number }}">&raquo;</a></li>{% endif %}
   </ul></nav>
   {% endif %}
+  {% include "b2b/_directory_note.html" %}
   {% include "b2b/_disclaimer.html" %}
 </div></section>
 {% endblock %}

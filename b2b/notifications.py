@@ -28,6 +28,7 @@ def notify_new_rfq(request, rfq):
             f"Title: {rfq.title}\n"
             f"Category: {rfq.get_category_display()}\n"
             f"Destination: {rfq.destination_country}\n"
+            f"Target: {rfq.target_profile or '-'} / {rfq.target_country or '-'} / {rfq.target_industry or '-'}\n"
             f"Language: {rfq.language}\n\n"
             f"Admin: {admin_url}\n"
         )

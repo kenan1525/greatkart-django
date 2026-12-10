@@ -4,24 +4,30 @@
 {% include "b2b/_subnav.html" %}
 <section class="section-content b2b-page"><div class="container">
   <div class="b2b-page-head">
-    <h1 class="h2">{% tr "Savunma ve Yan Sanayi B2B Platformu" "Defence & Subcontractor B2B Platform" %}</h1>
-    <p class="lead">{% tr "Alıcıları, üreticileri ve alt yüklenicileri tek bir uyum odaklı çatı altında buluşturuyoruz." "We connect buyers, manufacturers and subcontractors under a single compliance-first framework." %}</p>
+    <h1 class="h2">{% tr "Küresel Savunma ve Havacılık Ağı" "Global Defense & Aerospace Network" %}</h1>
+    <p class="lead">{% tr "Keşfedin. Bağlanın. İş birliği yapın. Alıcıları, üreticileri ve alt yüklenicileri uyum odaklı tek bir ağda buluşturuyoruz." "Discover. Connect. Collaborate. We bring buyers, manufacturers and subcontractors together in one compliance-first network." %}</p>
   </div>
   <div class="row">
-    <div class="col-md-6 mb-4"><div class="b2b-card hover h-100"><div class="card-body d-flex flex-column">
+    <div class="col-md-4 mb-4"><div class="b2b-card hover h-100"><div class="card-body d-flex flex-column">
       <div class="icon"><i class="fa fa-file-signature"></i></div>
       <h4>{% tr "Yurt Dışı Alıcılar" "International Buyers" %}</h4>
       <p class="text-muted">{% tr "Ürün, parça, ekipman veya ambalaj ihtiyacınızı teknik şartname ile iletin; tedarik zinciri danışmanlığı ve ticari aracılık çerçevesinde değerlendirelim." "Submit your product, component, equipment or packaging requirement with a technical specification; we evaluate it within a sourcing-consultancy and commercial-intermediary framework." %}</p>
       <div class="mt-auto"><a class="btn btn-primary" href="{% url 'b2b:rfq_new' %}">{% tr "Talep Gönder" "Submit a Request" %}</a></div>
     </div></div></div>
-    <div class="col-md-6 mb-4"><div class="b2b-card hover h-100"><div class="card-body d-flex flex-column">
+    <div class="col-md-4 mb-4"><div class="b2b-card hover h-100"><div class="card-body d-flex flex-column">
       <div class="icon"><i class="fa fa-industry"></i></div>
       <h4>{% tr "Türkiye Yan Sanayi" "Turkish Subcontractors" %}</h4>
       <p class="text-muted">{% tr "CNC, kalıp, ambalaj, plastik/metal aksam, elektronik ve balistik alanlarındaki kapasitenizi ve belgelerinizi kaydedin." "Register your capacity and certificates in CNC, tooling, packaging, plastic/metal parts, electronics and ballistics." %}</p>
       <div class="mt-auto">
         <a class="btn btn-outline-primary" href="{% url 'b2b:profile_edit' %}">{% tr "Firmamı Kaydet" "Register My Company" %}</a>
-        <a class="btn btn-link" href="{% url 'b2b:network_list' %}">{% tr "Ağı İncele" "Browse Network" %} ({{ profile_count }})</a>
+        <a class="btn btn-link" href="{% url 'b2b:network_list' %}">{% tr "Rehberi İncele" "Browse Directory" %} ({{ profile_count }})</a>
       </div>
+    </div></div></div>
+    <div class="col-md-4 mb-4"><div class="b2b-card hover h-100"><div class="card-body d-flex flex-column">
+      <div class="icon"><i class="fa fa-satellite-dish"></i></div>
+      <h4>{% tr "Fırsat Radarı" "Opportunity Radar" %}</h4>
+      <p class="text-muted">{% tr "Ana yüklenici ve kurumların kamuya açık tedarikçi çağrılarını ve DEVTÜRKS RFQ fırsatlarını izleyin." "Follow publicly announced supplier calls from prime contractors and agencies, and DEVTÜRKS RFQ opportunities." %}</p>
+      <div class="mt-auto"><a class="btn btn-outline-primary" href="{% url 'b2b:opportunities' %}">{% tr "Fırsatları Gör" "View Opportunities" %} ({{ opportunity_count }})</a></div>
     </div></div></div>
   </div>
   {% include "b2b/_disclaimer.html" %}
