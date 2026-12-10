@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load b2b_i18n %}
+{% block content %}
+{% include "b2b/_subnav.html" %}
+<section class="section-content padding-y"><div class="container" style="max-width:720px">
+  <h3>{% tr "Talebiniz alındı" "Request received" %}</h3>
+  <p>{% tr "Referans numaranız:" "Your reference number:" %} <strong>{{ reference }}</strong></p>
+  <p>{% tr "Talebiniz önce uyum incelemesinden geçer; ardından uygun üreticiler araştırılır. Bu bir teklif veya satış taahhüdü değildir." "Your request first goes through a compliance review, then suitable manufacturers are researched. This is not an offer or a sales commitment." %}</p>
+  <a class="btn btn-outline-primary" href="{% url 'b2b:landing' %}">{% tr "Ana sayfa" "Home" %}</a>
+</div></section>
+{% endblock %}

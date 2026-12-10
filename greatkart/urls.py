@@ -29,4 +29,5 @@ urlpatterns = [
     path('accounts/',include('accounts.urls')),
 
     path('orders/',include('orders.urls')),
+    path('b2b/',include('b2b.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

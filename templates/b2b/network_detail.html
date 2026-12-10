@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load b2b_i18n %}
+{% block content %}
+{% include "b2b/_subnav.html" %}
+<section class="section-content padding-y"><div class="container" style="max-width:860px">
+  <a href="{% url 'b2b:network_list' %}">&laquo; {% tr "Ağa dön" "Back to network" %}</a>
+  <h2 class="mt-2">{{ p.company_name }}</h2>
+  <p class="text-muted">{{ p.city }}{% if p.province %}, {{ p.province }}{% endif %}{% if p.employee_range %} · {{ p.employee_range }} {% tr "çalışan" "employees" %}{% endif %}</p>
+  {% if p.description %}<p>{{ p.description|linebreaksbr }}</p>{% endif %}
+  <h5>{% tr "Kapasiteler" "Capabilities" %}</h5>
+  <p>{% for c in p.capabilities.all %}<span class="badge badge-primary mr-1">{% cap_name c %}</span>{% endfor %}</p>
+  {% if p.certifications.exists %}<h5>{% tr "Belgeler" "Certifications" %}</h5>
+  <p>{% for c in p.certifications.all %}<span class="badge badge-secondary mr-1">{{ c.code }}</span>{% endfor %}</p>{% endif %}
+  {% if p.machine_park %}<h5>{% tr "Makine Parkuru" "Machine Park" %}</h5><p>{{ p.machine_park|linebreaksbr }}</p>{% endif %}
+  {% if p.monthly_capacity %}<h5>{% tr "Aylık Kapasite" "Monthly Capacity" %}</h5><p>{{ p.monthly_capacity }}</p>{% endif %}
+  {% if docs %}<h5>{% tr "Doğrulanmış Belgeler" "Verified Documents" %}</h5><ul>{% for d in docs %}<li>{{ d.title }}</li>{% endfor %}</ul>{% endif %}
+  {% if p.website %}<p><a href="{{ p.website }}" rel="nofollow noopener" target="_blank">{{ p.website }}</a></p>{% endif %}
+  <div class="alert alert-secondary">{% tr "İletişim bilgileri gizlidir; eşleştirme DEVTÜRKS üzerinden yapılır." "Contact details are private; introductions are made through DEVTÜRKS." %}
+    <a href="{% url 'b2b:rfq_new' %}">{% tr "Talep gönder" "Submit a request" %}</a></div>
+</div></section>
+{% endblock %}
