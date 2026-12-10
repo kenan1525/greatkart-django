@@ -149,12 +149,24 @@ else:
 # EMAIL SETTINGS
 # -----------------------
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
+EMAIL_HOST = get_config('EMAIL_HOST', default='smtp.gmail.com')
+EMAIL_PORT = get_config('EMAIL_PORT', default=587, cast=int)
+EMAIL_USE_TLS = get_config('EMAIL_USE_TLS', default=True, cast=bool)
 EMAIL_HOST_USER = get_config('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = get_config('EMAIL_HOST_PASSWORD')
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+EMAIL_TIMEOUT = get_config('EMAIL_TIMEOUT', default=10, cast=int)  # never hang a web request on SMTP
+DEFAULT_FROM_EMAIL = get_config('DEFAULT_FROM_EMAIL', default=EMAIL_HOST_USER)
+SERVER_EMAIL = DEFAULT_FROM_EMAIL  # sender used for admin mails (Django default root@localhost is rejected by SMTP)
+
+# Admin notifications. ADMINS env: comma-separated addresses, e.g. "a@x.com,b@y.com".
+_admin_emails = [e.strip() for e in (get_config('ADMINS', default='') or '').split(',') if e.strip()]
+ADMINS = [('Admin', e) for e in _admin_emails]
+# New-RFQ recipients: RFQ_NOTIFY_EMAILS env, else ADMINS, else the sending mailbox itself.
+RFQ_NOTIFY_EMAILS = (
+    [e.strip() for e in (get_config('RFQ_NOTIFY_EMAILS', default='') or '').split(',') if e.strip()]
+    or _admin_emails
+    or ([EMAIL_HOST_USER] if EMAIL_HOST_USER else [])
+)
 
 # -----------------------
 # OTHER SETTINGS

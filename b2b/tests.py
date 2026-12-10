@@ -2,7 +2,8 @@ from datetime import date
 
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from django.test import TestCase, override_settings
+from unittest import mock
 from django.urls import reverse
 
 from accounts.models import Account
@@ -18,13 +19,37 @@ RFQ = {
 
 
 class RFQTests(TestCase):
+    @override_settings(RFQ_NOTIFY_EMAILS=["ops@devturks.example"])
     def test_submit_ok_and_mails_admin(self):
         r = self.client.post(reverse("b2b:rfq_new"), RFQ)
         self.assertRedirects(r, reverse("b2b:rfq_thanks"), fetch_redirect_response=False)
         obj = SourcingRequest.objects.get()
         self.assertTrue(obj.reference.startswith("RFQ-"))
         self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["ops@devturks.example"])
+        self.assertEqual(mail.outbox[0].reply_to, ["j@acme.example"])
+        self.assertIn(obj.reference, mail.outbox[0].subject)
         self.assertContains(self.client.get(reverse("b2b:rfq_thanks")), obj.reference)
+
+    @override_settings(RFQ_NOTIFY_EMAILS=[])
+    def test_no_recipients_still_saves(self):
+        r = self.client.post(reverse("b2b:rfq_new"), RFQ)
+        self.assertRedirects(r, reverse("b2b:rfq_thanks"), fetch_redirect_response=False)
+        self.assertEqual(SourcingRequest.objects.count(), 1)
+        self.assertEqual(len(mail.outbox), 0)
+
+    @override_settings(RFQ_NOTIFY_EMAILS=["ops@devturks.example"])
+    def test_mail_failure_still_saves(self):
+        with mock.patch("django.core.mail.EmailMessage.send", side_effect=OSError("smtp down")):
+            r = self.client.post(reverse("b2b:rfq_new"), RFQ)
+        self.assertRedirects(r, reverse("b2b:rfq_thanks"), fetch_redirect_response=False)
+        self.assertEqual(SourcingRequest.objects.count(), 1)
+
+    @override_settings(RFQ_NOTIFY_EMAILS=["ops@devturks.example"])
+    def test_newline_in_company_name_does_not_break_mail(self):
+        self.client.post(reverse("b2b:rfq_new"), {**RFQ, "company_name": "Acme\nBcc: x@evil.example"})
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertNotIn("\n", mail.outbox[0].subject)
 
     def test_requires_terms(self):
         data = {**RFQ}; data.pop("accepted_terms")

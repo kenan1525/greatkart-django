@@ -1,7 +1,6 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.mail import mail_admins
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
@@ -11,6 +10,7 @@ from django.views.decorators.http import require_POST
 
 from .forms import DocumentForm, SourcingRequestForm, SubcontractorProfileForm
 from .i18n import SESSION_KEY, SUPPORTED, get_lang
+from .notifications import notify_new_rfq
 from .models import Capability, Certification, SourcingRequest, SubcontractorProfile
 
 
@@ -39,15 +39,7 @@ def rfq_new(request):
             if request.user.is_authenticated:
                 rfq.user = request.user
             rfq.save()
-            try:
-                mail_admins(
-                    f"[DEVTÜRKS RFQ] {rfq.reference} - {rfq.company_name} ({rfq.country})",
-                    f"{rfq.title}\nCategory: {rfq.get_category_display()}\nDestination: {rfq.destination_country}\n"
-                    f"Admin: {request.build_absolute_uri(reverse('admin:b2b_sourcingrequest_change', args=[rfq.pk]))}",
-                    fail_silently=True,
-                )
-            except Exception:  # never lose a lead because mail is misconfigured
-                pass
+            notify_new_rfq(request, rfq)
             request.session["b2b_last_rfq"] = rfq.reference
             return redirect("b2b:rfq_thanks")
     else:
