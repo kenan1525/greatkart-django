@@ -1,4 +1,4 @@
-{% load static %}
+{% load static %}{% load b2b_i18n %}
 <header class="section-header">
 
 <!-- ============ MOBILE NAVBAR ============ -->
@@ -37,8 +37,8 @@
     <form action="{% url 'search' %}" method="GET">
       <div class="mobile-search-inner">
         <i class="fa fa-search mobile-search-icon"></i>
-        <input type="text" name="keyword" placeholder="Ürün ara..." autocomplete="off" class="mobile-search-input">
-        <button type="submit" class="mobile-search-submit">Ara</button>
+        <input type="text" name="keyword" placeholder="{% tr 'Ürün ara...' 'Search products...' %}" autocomplete="off" class="mobile-search-input">
+        <button type="submit" class="mobile-search-submit">{% tr "Ara" "Search" %}</button>
       </div>
     </form>
   </div>
@@ -46,11 +46,14 @@
   <!-- Slide-Down Menu -->
   <nav class="mobile-menu-drawer" id="mobileMenuDrawer">
     <div class="mobile-lang-toggle text-center border-bottom py-2" style="font-size: 0.8rem; background: #f8fafc;">
-      <span style="color: #6b7280; cursor: pointer;">TR</span> | <strong style="color: #1e4fff;">EN</strong> | <span style="color: #6b7280; cursor: pointer;">FR</span> | <span style="color: #6b7280; cursor: pointer;">AR</span>
+      <a href="{% url 'b2b:set_lang' 'tr' %}?next={{ request.get_full_path|urlencode }}" class="{% if b2b_lang == 'tr' %}active{% endif %}">TR</a> |
+      <a href="{% url 'b2b:set_lang' 'en' %}?next={{ request.get_full_path|urlencode }}" class="{% if b2b_lang == 'en' %}active{% endif %}">EN</a>
     </div>
     <ul class="mobile-nav-list">
-      <li><a href="{% url 'store' %}"><i class="fa fa-th-large mr-2"></i>All Products</a></li>
+      <li><a href="{% url 'store' %}"><i class="fa fa-th-large mr-2"></i>{% tr "Tüm Ürünler" "All Products" %}</a></li>
       <li><a href="{% url 'b2b:landing' %}"><i class="fa fa-industry mr-2"></i>B2B</a></li>
+      <li><a href="{% url 'b2b:rfq_new' %}"><i class="fa fa-file-signature mr-2"></i>{% tr "Tedarik Talebi (RFQ)" "Sourcing Request (RFQ)" %}</a></li>
+      <li><a href="{% url 'b2b:network_list' %}"><i class="fa fa-network-wired mr-2"></i>{% tr "Yan Sanayi Ağı" "Subcontractor Network" %}</a></li>
       {% for category in links %}
         <li><a href="{{ category.get_url }}"><i class="fa fa-tag mr-2"></i>{{ category.category_name }}</a></li>
       {% endfor %}
@@ -59,13 +62,13 @@
     <ul class="mobile-nav-list">
       {% if user.is_authenticated %}
         <li class="mobile-user-greeting">
-          <i class="fa fa-user-circle mr-2"></i> Hoş geldin, <strong>{{ user.first_name }}</strong>
+          <i class="fa fa-user-circle mr-2"></i> {% tr "Hoş geldin" "Welcome" %}, <strong>{{ user.first_name }}</strong>
         </li>
-        <li><a href="#"><i class="fa fa-tachometer-alt mr-2"></i>Dashboard</a></li>
-        <li><a href="{% url 'logout' %}" class="text-danger"><i class="fa fa-sign-out-alt mr-2"></i>Çıkış Yap</a></li>
+        <li><a href="{% url 'dashboard' %}"><i class="fa fa-tachometer-alt mr-2"></i>{% tr "Panel" "Dashboard" %}</a></li>
+        <li><a href="{% url 'logout' %}" class="text-danger"><i class="fa fa-sign-out-alt mr-2"></i>{% tr "Çıkış Yap" "Logout" %}</a></li>
       {% else %}
-        <li><a href="{% url 'login' %}"><i class="fa fa-sign-in-alt mr-2"></i>Giriş Yap</a></li>
-        <li><a href="{% url 'register' %}"><i class="fa fa-user-plus mr-2"></i>Kayıt Ol</a></li>
+        <li><a href="{% url 'login' %}"><i class="fa fa-sign-in-alt mr-2"></i>{% tr "Giriş Yap" "Login" %}</a></li>
+        <li><a href="{% url 'register' %}"><i class="fa fa-user-plus mr-2"></i>{% tr "Kayıt Ol" "Register" %}</a></li>
       {% endif %}
     </ul>
   </nav>
@@ -74,10 +77,15 @@
 
 
 <!-- Top Bar (Desktop Only) -->
-<div class="top-bar mobile-hide border-bottom" style="background: #f8fafc; font-size: 0.7rem; py-1;">
-  <div class="container text-right py-1">
-    <span style="color: #6b7280; letter-spacing: 1px;">
-      <span style="cursor:pointer;">TR</span> | <strong style="color: #1e4fff;">EN</strong> | <span style="cursor:pointer;">FR</span> | <span style="cursor:pointer;">AR</span>
+<div class="top-bar mobile-hide border-bottom">
+  <div class="container">
+    <div class="top-links">
+      <a href="{% url 'b2b:rfq_new' %}">{% tr "Tedarik Talebi (RFQ)" "Sourcing Request (RFQ)" %}</a>
+      <a href="{% url 'b2b:network_list' %}">{% tr "Yan Sanayi Ağı" "Subcontractor Network" %}</a>
+      <a href="{% url 'about' %}">{% tr "Hakkımızda" "About Us" %}</a>
+    </div>
+    <span class="lang-switch">
+      <a href="{% url 'b2b:set_lang' 'tr' %}?next={{ request.get_full_path|urlencode }}" class="{% if b2b_lang == 'tr' %}active{% endif %}">TR</a>|<a href="{% url 'b2b:set_lang' 'en' %}?next={{ request.get_full_path|urlencode }}" class="{% if b2b_lang == 'en' %}active{% endif %}">EN</a>
     </span>
   </div>
 </div>
@@ -100,10 +108,10 @@
       <div class="col-lg-2">
         <div class="dropdown">
           <button class="btn btn-primary dropdown-toggle" data-toggle="dropdown">
-            <i class="fa fa-bars"></i> Categories
+            <i class="fa fa-bars"></i> {% tr "Kategoriler" "Categories" %}
           </button>
           <div class="dropdown-menu">
-            <a class="dropdown-item" href="{% url 'store' %}">All Products</a>
+            <a class="dropdown-item" href="{% url 'store' %}">{% tr "Tüm Ürünler" "All Products" %}</a>
             <a class="dropdown-item" href="{% url 'b2b:landing' %}">B2B</a>
             {% for category in links %}
               <a class="dropdown-item" href="{{ category.get_url }}">{{ category.category_name }}</a>
@@ -116,7 +124,7 @@
       <div class="col-lg-4">
         <form action="{% url 'search' %}" method="GET">
           <div class="input-group">
-            <input type="text" class="form-control" name="keyword" placeholder="Search">
+            <input type="text" class="form-control" name="keyword" placeholder="{% tr 'Ara' 'Search' %}">
             <div class="input-group-append">
               <button class="btn btn-primary"><i class="fa fa-search"></i></button>
             </div>
@@ -128,12 +136,12 @@
       <div class="col-lg-3 text-right">
         <div class="user-actions">
         {% if user.is_authenticated %}
-          <span class="mr-2">Welcome {{ user.first_name }}</span>
-          <a href="#" class="mr-2">Dashboard</a>
-          <a href="{% url 'logout' %}">Logout</a>
+          <span class="mr-2">{% tr "Hoş geldin" "Welcome" %} {{ user.first_name }}</span>
+          <a href="{% url 'dashboard' %}" class="mr-2">{% tr "Panel" "Dashboard" %}</a>
+          <a href="{% url 'logout' %}">{% tr "Çıkış" "Logout" %}</a>
         {% else %}
-          <a href="{% url 'login' %}">Login</a> |
-          <a href="{% url 'register' %}">Register</a>
+          <a href="{% url 'login' %}">{% tr "Giriş" "Login" %}</a> |
+          <a href="{% url 'register' %}">{% tr "Kayıt Ol" "Register" %}</a>
         {% endif %}
 
         <a href="{% url 'cart' %}" class="cart-icon ml-3" style="position: relative; display: inline-block;">

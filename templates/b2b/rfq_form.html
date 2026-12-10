@@ -1,10 +1,14 @@
 {% extends "base.html" %}{% load b2b_i18n %}
+{% block title %}{% tr "Tedarik Talebi (RFQ)" "Sourcing Request (RFQ)" %} | DEVTÜRKS{% endblock %}
 {% block content %}
 {% include "b2b/_subnav.html" %}
-<section class="section-content padding-y"><div class="container" style="max-width:820px">
-  <h3 class="mb-3">{% tr "Tedarik Talebi (RFQ)" "Sourcing Request (RFQ)" %}</h3>
-  <div class="alert alert-info">{% include "b2b/_disclaimer.html" %}</div>
-  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+<section class="section-content b2b-page"><div class="container" style="max-width:820px">
+  <div class="b2b-page-head">
+    <h1 class="h3">{% tr "Tedarik Talebi (RFQ)" "Sourcing Request (RFQ)" %}</h1>
+    <p class="lead">{% tr "Talebiniz önce uyum incelemesinden geçer; ardından uygun üreticiler araştırılır." "Your request first goes through a compliance review; suitable manufacturers are then researched." %}</p>
+  </div>
+  <div class="b2b-card"><div class="card-body">
+  <form method="post" enctype="multipart/form-data" novalidate class="b2b-form">{% csrf_token %}
     {{ form.non_field_errors }}
     {% for field in form %}
       {% if field.name == "website_url_confirm" %}<div aria-hidden="true">{{ field }}</div>
@@ -12,11 +16,13 @@
         <div class="form-check mb-3">{{ field }} <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field.errors }}</div>
       {% else %}
         <div class="form-group"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
-          {% if field.help_text and field.name != "description" and field.name != "end_use" %}<small class="text-muted">{{ field.help_text }}</small>{% endif %}
+          {% if field.help_text and field.name != "description" and field.name != "end_use" %}<small class="form-text text-muted">{{ field.help_text }}</small>{% endif %}
           {{ field.errors }}</div>
       {% endif %}
     {% endfor %}
     <button class="btn btn-primary" type="submit">{% tr "Gönder" "Submit" %}</button>
   </form>
+  </div></div>
+  {% include "b2b/_disclaimer.html" %}
 </div></section>
 {% endblock %}

@@ -1,10 +1,14 @@
 {% extends "base.html" %}{% load b2b_i18n %}
+{% block title %}{% tr "Talebiniz alındı" "Request received" %} | DEVTÜRKS{% endblock %}
 {% block content %}
 {% include "b2b/_subnav.html" %}
-<section class="section-content padding-y"><div class="container" style="max-width:720px">
-  <h3>{% tr "Talebiniz alındı" "Request received" %}</h3>
-  <p>{% tr "Referans numaranız:" "Your reference number:" %} <strong>{{ reference }}</strong></p>
-  <p>{% tr "Talebiniz önce uyum incelemesinden geçer; ardından uygun üreticiler araştırılır. Bu bir teklif veya satış taahhüdü değildir." "Your request first goes through a compliance review, then suitable manufacturers are researched. This is not an offer or a sales commitment." %}</p>
-  <a class="btn btn-outline-primary" href="{% url 'b2b:landing' %}">{% tr "Ana sayfa" "Home" %}</a>
+<section class="section-content b2b-page"><div class="container" style="max-width:720px">
+  <div class="b2b-card"><div class="card-body text-center py-5">
+    <div class="icon mx-auto" style="background:#ecfdf5;color:#059669"><i class="fa fa-check"></i></div>
+    <h1 class="h3">{% tr "Talebiniz alındı" "Request received" %}</h1>
+    <p class="mb-1">{% tr "Referans numaranız:" "Your reference number:" %} <strong>{{ reference }}</strong></p>
+    <p class="text-muted">{% tr "Talebiniz önce uyum incelemesinden geçer; ardından uygun üreticiler araştırılır. Bu bir teklif veya satış taahhüdü değildir." "Your request first goes through a compliance review, then suitable manufacturers are researched. This is not an offer or a sales commitment." %}</p>
+    <a class="btn btn-outline-primary" href="{% url 'b2b:landing' %}">{% tr "B2B Ana Sayfa" "B2B Home" %}</a>
+  </div></div>
 </div></section>
 {% endblock %}

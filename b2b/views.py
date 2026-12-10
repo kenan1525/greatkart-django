@@ -111,7 +111,7 @@ def profile_edit(request):
                 obj.status = SubcontractorProfile.Status.PENDING  # edits go through review again
             obj.save()
             form.save_m2m()
-            messages.success(request, "Kaydedildi, incelemeye alındı. / Saved, pending review.")
+            messages.success(request, "Kaydedildi, incelemeye alındı." if get_lang(request) == "tr" else "Saved, pending review.")
             return redirect("b2b:profile_edit")
     else:
         initial = {} if profile else {
@@ -137,7 +137,7 @@ def document_add(request):
         doc = form.save(commit=False)
         doc.profile = profile
         doc.save()
-        messages.success(request, "Belge yüklendi, doğrulama bekliyor. / Uploaded, awaiting verification.")
+        messages.success(request, "Belge yüklendi, doğrulama bekliyor." if get_lang(request) == "tr" else "Uploaded, awaiting verification.")
     else:
         messages.error(request, "; ".join(e for errs in form.errors.values() for e in errs))
     return redirect("b2b:profile_edit")
