@@ -1,147 +1,68 @@
 {% extends "base.html" %}
 {% load static %}{% load b2b_i18n %}
+{% block title %}{% tr "Hakkımızda" "About Us" %} | DEVTÜRKS{% endblock %}
 {% block content %}
 
-<!-- HEADER -->
-<div class="container-fluid py-5 text-center" 
-     style="background: linear-gradient(to bottom right, rgb(245, 29, 58), rgb(248, 66, 53)); color:white;">
-  
-  <h1 class="mb-3">{% tr "TÜRKİYE CUMHURİYETİ" "REPUBLIC OF TÜRKİYE" %}</h1>
-  <h4 class="mb-4">{% tr "Savunma ve Sanayi İş Birliği Platformu" "Defense & Industry Cooperation Platform" %}</h4>
-
-  <img src="{% static 'images/items/arma.png' %}" alt="Logo" style="width:180px;">
-  
-  <p class="mt-4">
-    {% tr "Bu platform yalnızca gösterim ve tanıtım amacıyla oluşturulmuştur." "This platform is created for demonstration and presentation purposes only." %}
-  </p>
-</div>
-
-<!-- MINISTRIES -->
-<div class="container py-5 text-center">
-  <div class="row">
-    <div class="col-md-4">
-      <h4>{% tr "Ticaret Bakanlığı" "Ministry of Trade" %}</h4>
-      <p>{% tr "Uluslararası iş birliği ve sanayi koordinasyonu" "International cooperation and industry coordination" %}</p>
-    </div>
-
-    <div class="col-md-4">
-      <h4>{% tr "Milli Savunma Bakanlığı" "Ministry of National Defense" %}</h4>
-      <p><b>{% tr "Gösterim ve Tanıtım Platformu" "Demo & Presentation Platform" %}</b></p>
-    </div>
-
-    <div class="col-md-4">
-      <h4>{% tr "Dışişleri Bakanlığı" "Ministry of Foreign Affairs" %}</h4>
-      <p>{% tr "Devletlerarası (G2G) ilişkiler" "Government-to-Government relations" %}</p>
-    </div>
+<section class="dt-hero">
+  <div class="container text-center">
+    <p class="dt-eyebrow">Discover. Connect. Collaborate.</p>
+    <h1 class="dt-hero-title">DEVTÜRKS — Global Defense &amp; Aerospace Network</h1>
+    <p class="dt-hero-lead mx-auto">{% tr "Türkiye merkezli, bağımsız bir tedarikçi keşif ve iş geliştirme ağı." "An independent, Türkiye-based supplier discovery and business-development network." %}</p>
   </div>
-</div>
+</section>
 
-<!-- COMPANIES -->
-<div class="container py-5 text-center bg-light">
-  <h3 class="mb-4">{% tr "Katılımcı Savunma Sanayii Şirketleri" "Participating Defense Industry Companies" %}</h3>
+<section class="section-content b2b-page"><div class="container" style="max-width:960px">
+  <div class="b2b-card mb-4"><div class="card-body">
+    <h2 class="h4">{% tr "Biz Kimiz?" "Who We Are" %}</h2>
+    <p>{% tr "DEVTÜRKS, savunma ve havacılık sektöründe tedarikçileri, alt yüklenicileri ve iş fırsatlarını bir araya getiren, Türkiye merkezli bağımsız bir ağdır. Türkiye'nin yanı sıra Avrupa (Almanya, Fransa, İtalya, Polonya, Çekya), Birleşik Krallık, Güney Kore ve Japonya ile bağlantılı firmaların keşfedilmesini ve doğru ortaklarla temas kurulmasını kolaylaştırırız." "DEVTÜRKS is an independent, Türkiye-based network that brings together suppliers, subcontractors and business opportunities in defense and aerospace. Alongside Türkiye, we help companies linked to Europe (Germany, France, Italy, Poland, Czechia), the United Kingdom, South Korea and Japan be discovered and get in touch with the right partners." %}</p>
+    <p class="mb-0">{% tr "DEVTÜRKS bir devlet kurumu, bakanlık veya resmî temsilci değildir; herhangi bir kamu kurumunu ya da savunma şirketini temsil etmez." "DEVTÜRKS is not a government body, ministry or official representative, and does not represent any public authority or defense company." %}</p>
+  </div></div>
 
   <div class="row">
-    <div class="col-md-3">BAYKAR TECHNOLOGIES</div>
-    <div class="col-md-3">TUSAŞ (Turkish Aerospace)</div>
-    <div class="col-md-3">ASELSAN</div>
-    <div class="col-md-3">TEI</div>
+    <div class="col-md-6 mb-4"><div class="b2b-card hover h-100"><div class="card-body">
+      <div class="icon"><i class="fa fa-search"></i></div>
+      <h5>{% tr "Uluslararası Tedarikçi Rehberi" "International Supplier Directory" %}</h5>
+      <p class="text-muted mb-2">{% tr "Firmaları ülke, sektör, kabiliyet ve sertifikaya göre keşfedin." "Discover companies by country, sector, capability and certification." %}</p>
+      <a href="{% url 'b2b:network_list' %}">{% tr "Rehbere git" "Open the directory" %} &raquo;</a>
+    </div></div></div>
+    <div class="col-md-6 mb-4"><div class="b2b-card hover h-100"><div class="card-body">
+      <div class="icon"><i class="fa fa-industry"></i></div>
+      <h5>{% tr "Alt Yüklenici Ağı" "Subcontractor Network" %}</h5>
+      <p class="text-muted mb-2">{% tr "Üretim ve mühendislik kabiliyetinizi kaydedin; ağda görünür olun." "Register your production and engineering capabilities and become visible in the network." %}</p>
+      <a href="{% url 'b2b:profile_edit' %}">{% tr "Firmamı kaydet" "Register my company" %} &raquo;</a>
+    </div></div></div>
+    <div class="col-md-6 mb-4"><div class="b2b-card hover h-100"><div class="card-body">
+      <div class="icon"><i class="fa fa-file-signature"></i></div>
+      <h5>{% tr "İki Katmanlı RFQ Merkezi" "Two-Layer RFQ Center" %}</h5>
+      <p class="text-muted mb-2">{% tr "Talebinizi genel olarak ya da seçtiğiniz bir firma, ülke veya sektör için iletin; talepler önce uyum incelemesinden geçer." "Submit your request in general or aimed at a chosen company, country or sector; requests first go through a compliance review." %}</p>
+      <a href="{% url 'b2b:rfq_new' %}">{% tr "RFQ gönder" "Submit an RFQ" %} &raquo;</a>
+    </div></div></div>
+    <div class="col-md-6 mb-4"><div class="b2b-card hover h-100"><div class="card-body">
+      <div class="icon"><i class="fa fa-satellite-dish"></i></div>
+      <h5>{% tr "Fırsat Radarı" "Opportunity Radar" %}</h5>
+      <p class="text-muted mb-2">{% tr "Kamuya açık tedarikçi çağrıları ve DEVTÜRKS RFQ fırsatları; başvurular her zaman resmî kaynak üzerinden yapılır." "Publicly announced supplier calls and DEVTÜRKS RFQ opportunities; applications are always made through the official source." %}</p>
+      <a href="{% url 'b2b:opportunities' %}">{% tr "Fırsatları gör" "View opportunities" %} &raquo;</a>
+    </div></div></div>
   </div>
 
-  <p class="mt-4">
-    {% tr "Bu web sitesi, Türk savunma sanayii yeteneklerinin uluslararası iş birliği ve resmi iletişim için merkezi bir vitrinini sunar." "This website represents a centralized showcase of Turkish defense industry capabilities for international cooperation and official communication." %}
-  </p>
-</div>
+  <div class="b2b-card mb-4"><div class="card-body">
+    <h2 class="h4">{% tr "Nasıl Çalışır?" "How It Works" %}</h2>
+    <ol class="mb-0">
+      <li>{% tr "Rehberde firma veya kabiliyet arayın, ya da Fırsat Radarı'nı izleyin." "Search the directory for a company or capability, or follow the Opportunity Radar." %}</li>
+      <li>{% tr "Talebinizi (RFQ) teknik şartname, hedef ülke/sektör ve nihai kullanım beyanıyla iletin." "Send your request (RFQ) with a technical specification, target country/sector and end-use declaration." %}</li>
+      <li>{% tr "Talep önce uyum incelemesinden geçer; ardından uygun üreticiler araştırılır." "The request first goes through a compliance review; suitable manufacturers are then researched." %}</li>
+      <li>{% tr "Uygun görülürse taraflar arasında tanışma DEVTÜRKS üzerinden kolaylaştırılır. İletişim bilgileri herkese açık yayınlanmaz." "Where appropriate, an introduction between the parties is facilitated through DEVTÜRKS. Contact details are never published publicly." %}</li>
+    </ol>
+  </div></div>
 
-<!-- MISSION -->
-<div class="container py-5 text-center">
-  <h2>{% tr "DEVTÜRKS Platform Misyonu" "DEVTÜRKS Platform Mission" %}</h2>
-
-  <p class="mt-3">
-    {% tr "DEVTÜRKS, Türk savunma ve teknoloji ürünlerini tek bir dijital çatı altında sunmak için tasarlanmış bir Devletlerarası (G2G) ve İşletme-Devlet (B2G) iş birliği platformudur." "DEVTÜRKS is a Government-to-Government (G2G) and Business-to-Government (B2G) cooperation platform designed to present Turkish defense and technology products under one digital roof." %}
-  </p>
-
-  <p>
-    {% tr "Platform, yetkili kurumların ürünlere ilgi bildirmesine, resmi iletişim süreçlerini başlatmasına ve uluslararası iş birliği faaliyetlerini koordine etmesine olanak tanır." "The platform allows authorized institutions to express interest in products, initiate official communication processes, and coordinate international cooperation activities." %}
-  </p>
-
-  <p>
-    {% tr "Bu web sitesi doğrudan satış veya ticari işlem yapmaz. Tüm etkileşimler resmi ve diplomatik kanallar üzerinden yürütülür." "This website does not perform direct sales or commercial transactions. All interactions are conducted through official and diplomatic channels." %}
-  </p>
-
-  <!-- HOW IT WORKS -->
-  <div class="container py-5 bg-light border-top border-bottom my-5 rounded shadow-sm">
-    <div class="text-center mb-5">
-      <h2 class="fw-bold">{% tr "Nasıl Çalışır?" "How It Works" %}</h2>
-      <p class="text-muted">{% tr "(Kavramsal Prototip – Kurumsal Kolaylaştırma Modeli)" "(Conceptual Prototype – Institutional Facilitation Model)" %}</p>
-    </div>
-    
-    <div class="row justify-content-center">
-      <!-- Step 1 -->
-      <div class="col-lg col-md-4 col-sm-6 mb-4">
-        <div class="text-center px-2 h-100">
-          <div class="mb-3" style="font-size: 2.5rem; color: #f51d3a;">
-            <i class="fa fa-list-ul"></i>
-          </div>
-          <h6 class="fw-bold">{% tr "Adım 1: Talep Listenizi Oluşturun" "Step 1: Create Your Request List" %}</h6>
-          <p class="mt-2" style="color: #4b5563; font-size: 0.9rem;">{% tr "“RFQ’ya Ekle” özelliği, kullanıcıların seçtikleri savunma ürünlerini dokümantasyon ve sunum amacıyla yapılandırılmış bir talep listesinde toplamasını sağlar." "The “Add to RFQ” feature allows users to collect selected defense-related products into a structured request list for documentation and presentation purposes." %}</p>
-        </div>
-      </div>
-      <!-- Step 2 -->
-      <div class="col-lg col-md-4 col-sm-6 mb-4">
-        <div class="text-center px-2 h-100">
-          <div class="mb-3" style="font-size: 2.5rem; color: #f51d3a;">
-            <i class="fa fa-edit"></i>
-          </div>
-          <h6 class="fw-bold">{% tr "Adım 2: Miktar ve Notları Belirtin" "Step 2: Specify Quantities & Notes" %}</h6>
-          <p class="mt-2" style="color: #4b5563; font-size: 0.9rem;">{% tr "Kullanıcılar, talebin açık ve eksiksiz olması için her kalem için miktarı ve ilgili teknik not veya operasyonel gereksinimleri belirtir." "Users define quantities and add relevant technical notes or operational requirements for each item to ensure clarity and completeness of the request." %}</p>
-        </div>
-      </div>
-      <!-- Step 3 -->
-      <div class="col-lg col-md-4 col-sm-6 mb-4">
-        <div class="text-center px-2 h-100">
-          <div class="mb-3" style="font-size: 2.5rem; color: #f51d3a;">
-            <i class="fa fa-user-shield"></i>
-          </div>
-          <h6 class="fw-bold">{% tr "Adım 3: Doğrulama ve Gönderim" "Step 3: Verification & Submission" %}</h6>
-          <p class="mt-2" style="color: #4b5563; font-size: 0.9rem;">{% tr "Kullanıcılar hesaplarını doğrular ve kurum bilgilerini iletir; böylece talepler doğru yapıda ve doğru kuruma atfedilmiş olur." "Users authenticate their account and submit organizational details to ensure that requests are properly structured and attributed to the correct entity." %}</p>
-        </div>
-      </div>
-      <!-- Step 4 -->
-      <div class="col-lg col-md-4 col-sm-6 mb-4">
-        <div class="text-center px-2 h-100">
-          <div class="mb-3" style="font-size: 2.5rem; color: #f51d3a;">
-            <i class="fa fa-file-invoice"></i>
-          </div>
-          <h6 class="fw-bold">{% tr "Adım 4: Taleplerin Yapılandırılmış Sunumu" "Step 4: Structured Presentation of Requests" %}</h6>
-          <p class="mt-2" style="color: #4b5563; font-size: 0.9rem;">{% tr "İletilen talepler, ilgili kurumsal paydaşlarca kolay anlaşılabilmesi için standart bir yapıya dönüştürülür." "Submitted requests are formatted into a standardized structure to support clear communication and easier interpretation by relevant institutional stakeholders where applicable." %}</p>
-        </div>
-      </div>
-      <!-- Step 5 -->
-      <div class="col-lg col-md-4 col-sm-6 mb-4">
-        <div class="text-center px-2 h-100">
-          <div class="mb-3" style="font-size: 2.5rem; color: #f51d3a;">
-            <i class="fa fa-comments"></i>
-          </div>
-          <h6 class="fw-bold">{% tr "Adım 5: İletişimin Kolaylaştırılması" "Step 5: Communication Facilitation" %}</h6>
-          <p class="mt-2" style="color: #4b5563; font-size: 0.9rem;">{% tr "Sistem, taraflar arasında iletişim ve bilgi alışverişinin başlatılmasını destekler; yetkili merci, aracı veya karar organı olarak hareket etmez." "The system supports the initiation of communication and information exchange between relevant parties, without acting as an authority, intermediary, or decision-making body." %}</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Institutional Note -->
-    <div class="mt-5 p-4 rounded" style="background-color: rgba(0,0,0,0.03); border-left: 5px solid #f51d3a;">
-        <h5 class="fw-bold mb-3" style="color: #f51d3a;">{% tr "Not" "Note" %}</h5>
-        <div style="color: #374151; font-size: 0.95rem; line-height: 1.6;">
-            <p class="mb-2">{% tr "Bu platform, kurumsal aktörler arasındaki tedarikle ilgili iletişim ve bilgi akışına yapılandırılmış bir yaklaşımı göstermek için tasarlanmış kavramsal bir prototiptir." "This platform is a conceptual prototype designed to demonstrate a structured approach to procurement-related communication and information flow between institutional actors." %}</p>
-            <p class="mb-2">{% tr "Herhangi bir resmi, hükümet, diplomatik veya karar verici otoriteyi temsil etmez." "It does not represent any official, governmental, diplomatic, or decision-making authority." %}</p>
-            <p class="mb-0">{% tr "Tüm resmi değerlendirme, onay ve tedarik süreçleri tamamen yetkili kurum ve paydaşların sorumluluğunda kalır." "All formal evaluation, approval, and procurement processes remain entirely under the authority of the relevant authorized institutions and stakeholders." %}</p>
-        </div>
-    </div>
+  <div class="b2b-disclaimer">
+    <h5 class="h6">{% tr "Önemli Bilgilendirme" "Important Notice" %}</h5>
+    <ul class="small text-muted mb-0">
+      <li>{% tr "Rehberde veya fırsat radarında yer almak resmî ya da hukuki bir onay, denetim veya tavsiye anlamına gelmez. “Doğrulanmış” etiketi yalnızca rehber bilgilerinin DEVTÜRKS ekibince incelendiğini gösterir." "Being listed in the directory or the opportunity radar does not imply any official or legal approval, audit or endorsement. The “Verified” badge only means DEVTÜRKS staff reviewed the listing details." %}</li>
+      <li>{% tr "AB merkezli olma ve ihracat kontrolü/mevzuat bilgileri firmaların kendi beyanı veya değerlendirme notudur; doğrulanmış hukuki sertifika yerine geçmez." "EU-based status and export-control / regulatory information are the companies' own declarations or assessment notes and do not replace a verified legal certificate." %}</li>
+      <li>{% tr "Kontrollü ürün ve ihracat süreçleri faaliyet bazında değerlendirilir; ihracat/ithalat izinleri (EUC dahil) üretici ile alıcı kurum arasındadır." "Controlled-product and export processes are assessed on an activity-by-activity basis; export/import licences (incl. EUC) are matters between the manufacturer and the buyer entity." %}</li>
+      <li>{% tr "DEVTÜRKS doğrudan satış yapmaz; bu sitedeki hiçbir içerik bağlayıcı teklif değildir." "DEVTÜRKS makes no direct sales; nothing on this site is a binding offer." %}</li>
+    </ul>
   </div>
-
-  <p class="mt-3 text-muted text-center italic">
-    {% tr "* Bu proje bir gösterim ve tanıtım prototipidir." "* This project is a demonstration and presentation prototype." %}
-  </p>
-</div>
-
+</div></section>
 {% endblock %}

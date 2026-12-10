@@ -390,3 +390,83 @@ class HomeAndNavTests(TestCase):
     def test_all_pages_render(self):
         for name in ("b2b:landing", "b2b:rfq_new", "b2b:network_list", "b2b:opportunities", "home", "about", "store"):
             self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
+
+
+# ---------------------------------------------------------------- about page + seed command
+from io import StringIO
+
+from django.core.management import call_command
+
+
+class AboutPageTests(TestCase):
+    def test_new_positioning_tr_and_en(self):
+        tr = self.client.get(reverse("about"))
+        self.assertContains(tr, "DEVTÜRKS — Global Defense &amp; Aerospace Network")
+        self.assertContains(tr, "Discover. Connect. Collaborate.")
+        self.assertContains(tr, "bağımsız")
+        self.assertContains(tr, "resmî ya da hukuki bir onay")
+        self.assertContains(tr, "doğrulanmış hukuki sertifika yerine geçmez")
+        self.assertContains(tr, "faaliyet bazında")
+        self.client.get(reverse("b2b:set_lang", args=["en"]))
+        en = self.client.get(reverse("about"))
+        for text in ("independent, Türkiye-based", "Germany, France, Italy, Poland, Czechia", "South Korea and Japan",
+                     "does not imply any official or legal approval", "do not replace a verified legal certificate",
+                     "activity-by-activity basis", "Two-Layer RFQ Center", "Opportunity Radar"):
+            self.assertContains(en, text)
+
+    def test_old_conflicting_claims_gone(self):
+        for lang in ("tr", "en"):
+            self.client.get(reverse("b2b:set_lang", args=[lang]))
+            html = self.client.get(reverse("about")).content.decode()
+            for bad in ("G2G", "B2G", "Government-to-Government", "Devletlerarası", "REPUBLIC OF", "CUMHURİYETİ",
+                        "ASELSAN", "BAYKAR", "Ministry of", "Bakanlığı", "Participating Defense"):
+                self.assertNotIn(bad, html, bad)
+
+
+class SeedCommandTests(TestCase):
+    def run_seed(self, *args):
+        out = StringIO()
+        call_command("seed_devturks_initial", *args, stdout=out)
+        return out.getvalue()
+
+    def test_creates_and_is_idempotent(self):
+        self.run_seed()
+        counts = (SubcontractorProfile.objects.count(), Opportunity.objects.count())
+        self.assertGreaterEqual(counts[0], 7)
+        self.assertEqual(Opportunity.objects.filter(source_type="devturks_rfq").exists(), True)
+        self.assertEqual(Opportunity.objects.filter(source_type="external_call").exists(), True)
+        self.run_seed()
+        self.assertEqual((SubcontractorProfile.objects.count(), Opportunity.objects.count()), counts)
+        self.assertEqual(set(SubcontractorProfile.objects.values_list("country", flat=True)) >= {"TR", "DE", "KR", "GB"}, True)
+
+    def test_seed_data_is_safe_and_labelled(self):
+        self.run_seed()
+        for p in SubcontractorProfile.objects.all():
+            self.assertIn("(Sample)", p.company_name)
+            self.assertFalse(p.is_verified)
+            self.assertEqual(p.website, "")
+            p.full_clean()
+        for o in Opportunity.objects.all():
+            self.assertTrue(o.title.startswith("[Sample"))
+            o.full_clean()
+            if o.is_external:
+                self.assertTrue(o.source_url.startswith("https://"))
+                self.assertIsNone(o.deadline)
+
+    def test_pages_show_seed_and_reseed_keeps_admin_edits(self):
+        self.run_seed()
+        self.assertContains(self.client.get(reverse("b2b:network_list") + "?country=DE"), "Rhein Aerostructures")
+        self.assertContains(self.client.get(reverse("b2b:opportunities")), "https://ted.europa.eu/")
+        p = SubcontractorProfile.objects.get(company_name__startswith="Rhein")
+        p.is_verified = True; p.description = "edited"; p.save()
+        self.run_seed()
+        p.refresh_from_db()
+        self.assertEqual((p.is_verified, p.description), (True, "edited"))
+
+    def test_remove_only_deletes_seed_rows(self):
+        real = _company("Real Co", country="TR")
+        real_opp = Opportunity.objects.create(title="Real call", source_type="external_call", source_url="https://r.example/", is_published=True)
+        self.run_seed()
+        self.run_seed("--remove")
+        self.assertEqual(list(SubcontractorProfile.objects.all()), [real])
+        self.assertEqual(list(Opportunity.objects.all()), [real_opp])
