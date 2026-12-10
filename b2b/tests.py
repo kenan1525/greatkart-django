@@ -470,3 +470,59 @@ class SeedCommandTests(TestCase):
         self.run_seed("--remove")
         self.assertEqual(list(SubcontractorProfile.objects.all()), [real])
         self.assertEqual(list(Opportunity.objects.all()), [real_opp])
+
+
+# ---------------------------------------------------------------- deploy: migrations must run on boot
+import importlib.util
+from pathlib import Path
+
+from django.conf import settings as dj_settings
+
+
+class BootMigrationTests(TestCase):
+    root = Path(dj_settings.BASE_DIR)
+
+    def _conf(self):
+        spec = importlib.util.spec_from_file_location("gunicorn_conf_under_test", self.root / "gunicorn.conf.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_procfile_single_web_line_migrates_before_gunicorn(self):
+        raw = (self.root / "Procfile").read_bytes()
+        self.assertNotIn(b"\r", raw)
+        lines = [l for l in raw.decode().splitlines() if l.strip()]
+        self.assertEqual(len(lines), 1)
+        cmd = lines[0]
+        self.assertTrue(cmd.startswith("web: "))
+        self.assertLess(cmd.index("manage.py migrate --noinput"), cmd.index("gunicorn greatkart.wsgi"))
+        self.assertIn("&&", cmd)
+
+    def test_gunicorn_conf_runs_migrate_once_in_master(self):
+        conf, server = self._conf(), mock.Mock()
+        with mock.patch.dict("os.environ", {}, clear=False), mock.patch("django.core.management.call_command") as cc:
+            os_env = __import__("os").environ
+            os_env.pop("RUN_MIGRATIONS_ON_BOOT", None)
+            conf.on_starting(server)
+        cc.assert_called_once_with("migrate", interactive=False, verbosity=1)
+
+    def test_gunicorn_conf_can_be_disabled(self):
+        conf, server = self._conf(), mock.Mock()
+        with mock.patch.dict("os.environ", {"RUN_MIGRATIONS_ON_BOOT": "0"}), \
+                mock.patch("django.core.management.call_command") as cc:
+            conf.on_starting(server)
+        cc.assert_not_called()
+
+    def test_gunicorn_conf_propagates_migration_failure(self):
+        conf, server = self._conf(), mock.Mock()
+        with mock.patch.dict("os.environ", {"RUN_MIGRATIONS_ON_BOOT": "1"}), \
+                mock.patch("django.core.management.call_command", side_effect=RuntimeError("boom")):
+            with self.assertRaises(RuntimeError):
+                conf.on_starting(server)
+
+    def test_all_migrations_apply_and_seed_is_rerunnable(self):
+        from django.core.management import call_command
+        call_command("migrate", interactive=False, verbosity=0)  # no-op on an up-to-date DB
+        for _ in range(2):
+            call_command("seed_devturks_initial", stdout=StringIO())
+        self.assertEqual(SubcontractorProfile.objects.filter(company_name__contains="(Sample)").count(), 7)

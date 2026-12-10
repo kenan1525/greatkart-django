@@ -1,2 +1,1 @@
-web: gunicorn greatkart.wsgi --log-file
-web: python manage.py migrate && gunicorn greatkart.wsgi
+web: python manage.py migrate --noinput && gunicorn greatkart.wsgi --log-file -
