@@ -97,7 +97,7 @@
 			<p class="text-center mb-3">
 				<img src="{% static './images/misc/payments.png' %}" height="26">
 			</p> {% endcomment %}
-			<a href="{% url 'checkout' %}" class="btn btn-primary btn-block"> {% tr "RFQ Gönderimine Geç" "Proceed to RFQ" %} </a>
+			<a href="{{ rfq_url }}" class="btn btn-primary btn-block"> {% tr "RFQ Formuna Geç" "Continue to RFQ Form" %} </a>
 			<a href="{% url 'store' %}" class="btn btn-light btn-block">{% tr "Ürünlere Göz At" "Browse Products" %}</a>
 		</div> <!-- card-body.// -->
 		</div> <!-- card.// -->

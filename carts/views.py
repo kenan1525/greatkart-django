@@ -2,6 +2,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 
+from urllib.parse import urlencode
+from django.urls import reverse
 from b2b.i18n import get_lang
 from store.models import Product
 from .models import Cart, CartItem
@@ -86,6 +88,14 @@ def remove_cart_item(request, product_id):
 # ----------------------
 # Cart Display
 # ----------------------
+def _rfq_url(cart_items):
+    """/b2b/rfq/ URL prefilled with the listed products (title) and quantities (note)."""
+    names = [i.product.product_name for i in cart_items]
+    lines = [f"{i.product.product_name} x {i.quantity}" for i in cart_items]
+    qs = urlencode({"product": ", ".join(names), "note": "\n".join(lines)})
+    return reverse("b2b:rfq_new") + "?" + qs
+
+
 def cart(request):
     cart_items = _get_cart_items(request)
     total = sum(item.product.price * item.quantity for item in cart_items)
@@ -95,6 +105,7 @@ def cart(request):
         'cart_items': cart_items,
         'total': total,
         'quantity': quantity,
+        'rfq_url': _rfq_url(cart_items),
     }
     return render(request, 'store/cart.html', context)
 
@@ -105,6 +116,10 @@ def cart(request):
 @login_required(login_url='login')
 def checkout(request):
     cart_items = _get_cart_items(request).filter(user=request.user)
+
+    # Single flow: the old checkout/order form is replaced by the B2B RFQ form.
+    if cart_items.exists():
+        return redirect(_rfq_url(cart_items))
 
     if not cart_items.exists():
         messages.warning(request, "RFQ listeniz boş." if get_lang(request) == "tr" else "Your RFQ list is empty.")
