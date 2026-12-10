@@ -76,3 +76,9 @@ ul.thumb li img{
   .b2b-subnav a { padding:.65rem .7rem; font-size:.85rem; }
   .b2b-card .card-body { padding:1.15rem; }
 }
+
+/* top bar: links left, language right */
+.top-bar .container { display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; }
+.top-bar .container::before, .top-bar .container::after { display:none; content:none; }
+.top-bar .top-links { display:flex; align-items:center; margin-right:auto; }
+.top-bar .lang-switch { margin-left:auto; white-space:nowrap; color:#94a3b8; }

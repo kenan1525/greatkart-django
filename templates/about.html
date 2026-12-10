@@ -1,18 +1,18 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static %}{% load b2b_i18n %}
 {% block content %}
 
 <!-- HEADER -->
 <div class="container-fluid py-5 text-center" 
      style="background: linear-gradient(to bottom right, rgb(245, 29, 58), rgb(248, 66, 53)); color:white;">
   
-  <h1 class="mb-3">REPUBLIC OF TÜRKİYE</h1>
-  <h4 class="mb-4">Defense & Industry Cooperation Platform</h4>
+  <h1 class="mb-3">{% tr "TÜRKİYE CUMHURİYETİ" "REPUBLIC OF TÜRKİYE" %}</h1>
+  <h4 class="mb-4">{% tr "Savunma ve Sanayi İş Birliği Platformu" "Defense & Industry Cooperation Platform" %}</h4>
 
   <img src="{% static 'images/items/arma.png' %}" alt="Logo" style="width:180px;">
   
   <p class="mt-4">
-    This platform is created for demonstration and presentation purposes only.
+    {% tr "Bu platform yalnızca gösterim ve tanıtım amacıyla oluşturulmuştur." "This platform is created for demonstration and presentation purposes only." %}
   </p>
 </div>
 
@@ -20,25 +20,25 @@
 <div class="container py-5 text-center">
   <div class="row">
     <div class="col-md-4">
-      <h4>Ministry of Trade</h4>
-      <p>International cooperation and industry coordination</p>
+      <h4>{% tr "Ticaret Bakanlığı" "Ministry of Trade" %}</h4>
+      <p>{% tr "Uluslararası iş birliği ve sanayi koordinasyonu" "International cooperation and industry coordination" %}</p>
     </div>
 
     <div class="col-md-4">
-      <h4>Ministry of National Defense</h4>
-      <p><b>Demo & Presentation Platform</b></p>
+      <h4>{% tr "Milli Savunma Bakanlığı" "Ministry of National Defense" %}</h4>
+      <p><b>{% tr "Gösterim ve Tanıtım Platformu" "Demo & Presentation Platform" %}</b></p>
     </div>
 
     <div class="col-md-4">
-      <h4>Ministry of Foreign Affairs</h4>
-      <p>Government-to-Government relations</p>
+      <h4>{% tr "Dışişleri Bakanlığı" "Ministry of Foreign Affairs" %}</h4>
+      <p>{% tr "Devletlerarası (G2G) ilişkiler" "Government-to-Government relations" %}</p>
     </div>
   </div>
 </div>
 
 <!-- COMPANIES -->
 <div class="container py-5 text-center bg-light">
-  <h3 class="mb-4">Participating Defense Industry Companies</h3>
+  <h3 class="mb-4">{% tr "Katılımcı Savunma Sanayii Şirketleri" "Participating Defense Industry Companies" %}</h3>
 
   <div class="row">
     <div class="col-md-3">BAYKAR TECHNOLOGIES</div>
@@ -48,36 +48,31 @@
   </div>
 
   <p class="mt-4">
-    This website represents a centralized showcase of Turkish defense industry capabilities 
-    for international cooperation and official communication.
+    {% tr "Bu web sitesi, Türk savunma sanayii yeteneklerinin uluslararası iş birliği ve resmi iletişim için merkezi bir vitrinini sunar." "This website represents a centralized showcase of Turkish defense industry capabilities for international cooperation and official communication." %}
   </p>
 </div>
 
 <!-- MISSION -->
 <div class="container py-5 text-center">
-  <h2>DEVTÜRKS Platform Mission</h2>
+  <h2>{% tr "DEVTÜRKS Platform Misyonu" "DEVTÜRKS Platform Mission" %}</h2>
 
   <p class="mt-3">
-    DEVTÜRKS is a Government-to-Government (G2G) and Business-to-Government (B2G) 
-    cooperation platform designed to present Turkish defense and technology products 
-    under one digital roof.
+    {% tr "DEVTÜRKS, Türk savunma ve teknoloji ürünlerini tek bir dijital çatı altında sunmak için tasarlanmış bir Devletlerarası (G2G) ve İşletme-Devlet (B2G) iş birliği platformudur." "DEVTÜRKS is a Government-to-Government (G2G) and Business-to-Government (B2G) cooperation platform designed to present Turkish defense and technology products under one digital roof." %}
   </p>
 
   <p>
-    The platform allows authorized institutions to express interest in products, 
-    initiate official communication processes, and coordinate international cooperation activities.
+    {% tr "Platform, yetkili kurumların ürünlere ilgi bildirmesine, resmi iletişim süreçlerini başlatmasına ve uluslararası iş birliği faaliyetlerini koordine etmesine olanak tanır." "The platform allows authorized institutions to express interest in products, initiate official communication processes, and coordinate international cooperation activities." %}
   </p>
 
   <p>
-    This website does not perform direct sales or commercial transactions. 
-    All interactions are conducted through official and diplomatic channels.
+    {% tr "Bu web sitesi doğrudan satış veya ticari işlem yapmaz. Tüm etkileşimler resmi ve diplomatik kanallar üzerinden yürütülür." "This website does not perform direct sales or commercial transactions. All interactions are conducted through official and diplomatic channels." %}
   </p>
 
   <!-- HOW IT WORKS -->
   <div class="container py-5 bg-light border-top border-bottom my-5 rounded shadow-sm">
     <div class="text-center mb-5">
-      <h2 class="fw-bold">How It Works</h2>
-      <p class="text-muted">(Conceptual Prototype – Institutional Facilitation Model)</p>
+      <h2 class="fw-bold">{% tr "Nasıl Çalışır?" "How It Works" %}</h2>
+      <p class="text-muted">{% tr "(Kavramsal Prototip – Kurumsal Kolaylaştırma Modeli)" "(Conceptual Prototype – Institutional Facilitation Model)" %}</p>
     </div>
     
     <div class="row justify-content-center">
@@ -87,8 +82,8 @@
           <div class="mb-3" style="font-size: 2.5rem; color: #f51d3a;">
             <i class="fa fa-list-ul"></i>
           </div>
-          <h6 class="fw-bold">Step 1: Create Your Request List</h6>
-          <p class="mt-2" style="color: #4b5563; font-size: 0.9rem;">The “Add to Contract” feature allows users to collect selected defense-related products into a structured request list for documentation and presentation purposes.</p>
+          <h6 class="fw-bold">{% tr "Adım 1: Talep Listenizi Oluşturun" "Step 1: Create Your Request List" %}</h6>
+          <p class="mt-2" style="color: #4b5563; font-size: 0.9rem;">{% tr "“Listeye Ekle” özelliği, kullanıcıların seçtikleri savunma ürünlerini dokümantasyon ve sunum amacıyla yapılandırılmış bir talep listesinde toplamasını sağlar." "The “Add to Contract” feature allows users to collect selected defense-related products into a structured request list for documentation and presentation purposes." %}</p>
         </div>
       </div>
       <!-- Step 2 -->
@@ -97,8 +92,8 @@
           <div class="mb-3" style="font-size: 2.5rem; color: #f51d3a;">
             <i class="fa fa-edit"></i>
           </div>
-          <h6 class="fw-bold">Step 2: Specify Quantities & Notes</h6>
-          <p class="mt-2" style="color: #4b5563; font-size: 0.9rem;">Users define quantities and add relevant technical notes or operational requirements for each item to ensure clarity and completeness of the request.</p>
+          <h6 class="fw-bold">{% tr "Adım 2: Miktar ve Notları Belirtin" "Step 2: Specify Quantities & Notes" %}</h6>
+          <p class="mt-2" style="color: #4b5563; font-size: 0.9rem;">{% tr "Kullanıcılar, talebin açık ve eksiksiz olması için her kalem için miktarı ve ilgili teknik not veya operasyonel gereksinimleri belirtir." "Users define quantities and add relevant technical notes or operational requirements for each item to ensure clarity and completeness of the request." %}</p>
         </div>
       </div>
       <!-- Step 3 -->
@@ -107,8 +102,8 @@
           <div class="mb-3" style="font-size: 2.5rem; color: #f51d3a;">
             <i class="fa fa-user-shield"></i>
           </div>
-          <h6 class="fw-bold">Step 3: Verification & Submission</h6>
-          <p class="mt-2" style="color: #4b5563; font-size: 0.9rem;">Users authenticate their account and submit organizational details to ensure that requests are properly structured and attributed to the correct entity.</p>
+          <h6 class="fw-bold">{% tr "Adım 3: Doğrulama ve Gönderim" "Step 3: Verification & Submission" %}</h6>
+          <p class="mt-2" style="color: #4b5563; font-size: 0.9rem;">{% tr "Kullanıcılar hesaplarını doğrular ve kurum bilgilerini iletir; böylece talepler doğru yapıda ve doğru kuruma atfedilmiş olur." "Users authenticate their account and submit organizational details to ensure that requests are properly structured and attributed to the correct entity." %}</p>
         </div>
       </div>
       <!-- Step 4 -->
@@ -117,8 +112,8 @@
           <div class="mb-3" style="font-size: 2.5rem; color: #f51d3a;">
             <i class="fa fa-file-invoice"></i>
           </div>
-          <h6 class="fw-bold">Step 4: Structured Presentation of Requests</h6>
-          <p class="mt-2" style="color: #4b5563; font-size: 0.9rem;">Submitted requests are formatted into a standardized structure to support clear communication and easier interpretation by relevant institutional stakeholders where applicable.</p>
+          <h6 class="fw-bold">{% tr "Adım 4: Taleplerin Yapılandırılmış Sunumu" "Step 4: Structured Presentation of Requests" %}</h6>
+          <p class="mt-2" style="color: #4b5563; font-size: 0.9rem;">{% tr "İletilen talepler, ilgili kurumsal paydaşlarca kolay anlaşılabilmesi için standart bir yapıya dönüştürülür." "Submitted requests are formatted into a standardized structure to support clear communication and easier interpretation by relevant institutional stakeholders where applicable." %}</p>
         </div>
       </div>
       <!-- Step 5 -->
@@ -127,25 +122,25 @@
           <div class="mb-3" style="font-size: 2.5rem; color: #f51d3a;">
             <i class="fa fa-comments"></i>
           </div>
-          <h6 class="fw-bold">Step 5: Communication Facilitation</h6>
-          <p class="mt-2" style="color: #4b5563; font-size: 0.9rem;">The system supports the initiation of communication and information exchange between relevant parties, without acting as an authority, intermediary, or decision-making body.</p>
+          <h6 class="fw-bold">{% tr "Adım 5: İletişimin Kolaylaştırılması" "Step 5: Communication Facilitation" %}</h6>
+          <p class="mt-2" style="color: #4b5563; font-size: 0.9rem;">{% tr "Sistem, taraflar arasında iletişim ve bilgi alışverişinin başlatılmasını destekler; yetkili merci, aracı veya karar organı olarak hareket etmez." "The system supports the initiation of communication and information exchange between relevant parties, without acting as an authority, intermediary, or decision-making body." %}</p>
         </div>
       </div>
     </div>
 
     <!-- Institutional Note -->
     <div class="mt-5 p-4 rounded" style="background-color: rgba(0,0,0,0.03); border-left: 5px solid #f51d3a;">
-        <h5 class="fw-bold mb-3" style="color: #f51d3a;">Note</h5>
+        <h5 class="fw-bold mb-3" style="color: #f51d3a;">{% tr "Not" "Note" %}</h5>
         <div style="color: #374151; font-size: 0.95rem; line-height: 1.6;">
-            <p class="mb-2">This platform is a conceptual prototype designed to demonstrate a structured approach to procurement-related communication and information flow between institutional actors.</p>
-            <p class="mb-2">It does not represent any official, governmental, diplomatic, or decision-making authority.</p>
-            <p class="mb-0">All formal evaluation, approval, and procurement processes remain entirely under the authority of the relevant authorized institutions and stakeholders.</p>
+            <p class="mb-2">{% tr "Bu platform, kurumsal aktörler arasındaki tedarikle ilgili iletişim ve bilgi akışına yapılandırılmış bir yaklaşımı göstermek için tasarlanmış kavramsal bir prototiptir." "This platform is a conceptual prototype designed to demonstrate a structured approach to procurement-related communication and information flow between institutional actors." %}</p>
+            <p class="mb-2">{% tr "Herhangi bir resmi, hükümet, diplomatik veya karar verici otoriteyi temsil etmez." "It does not represent any official, governmental, diplomatic, or decision-making authority." %}</p>
+            <p class="mb-0">{% tr "Tüm resmi değerlendirme, onay ve tedarik süreçleri tamamen yetkili kurum ve paydaşların sorumluluğunda kalır." "All formal evaluation, approval, and procurement processes remain entirely under the authority of the relevant authorized institutions and stakeholders." %}</p>
         </div>
     </div>
   </div>
 
   <p class="mt-3 text-muted text-center italic">
-    * This project is a demonstration and presentation prototype.
+    {% tr "* Bu proje bir gösterim ve tanıtım prototipidir." "* This project is a demonstration and presentation prototype." %}
   </p>
 </div>
 

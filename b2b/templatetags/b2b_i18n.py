@@ -13,3 +13,17 @@ def tr(context, turkish, english):
 def cap_name(context, obj):
     """{% cap_name cap %} -> localized Capability name."""
     return obj.name(context.get("b2b_lang", "tr"))
+
+
+@register.filter
+def product_title(value):
+    """Tidy inconsistent product names: 'kaan' -> 'Kaan', 'BAYRAKTAR' -> 'Bayraktar'.
+    Mixed-case names (e.g. 'HisarO') are left as entered; fix those in admin."""
+    out = []
+    for w in str(value or "").split():
+        if w.islower() or (w.isupper() and len(w) > 4):
+            first = "İ" if w[0] == "i" else ("I" if w[0] == "ı" else w[0].upper())
+            rest = w[1:].replace("I", "ı").lower() if w.isupper() else w[1:]
+            w = first + rest
+        out.append(w)
+    return " ".join(out)

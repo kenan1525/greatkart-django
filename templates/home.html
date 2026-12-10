@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static %}{% load b2b_i18n %}
 
 {% block content %}
 
@@ -10,14 +10,14 @@
       <!-- Banner -->
       <div class="col-12 col-md-4 mb-3">
         <div class="banner-box d-flex flex-column justify-content-center text-center rounded">
-          <h4><b>WELCOME TO DEVTÜRKS</b></h4>
-          <p class="lead">DEVTÜRKS is a government-supported platform facilitating international defense cooperation, negotiations, and strategic partnerships between nations.
+          <h4><b>{% tr "DEVTÜRKS'E HOŞ GELDİNİZ" "WELCOME TO DEVTÜRKS" %}</b></h4>
+          <p class="lead">{% tr "DEVTÜRKS; uluslararası savunma iş birliğini, görüşmeleri ve ülkeler arası stratejik ortaklıkları kolaylaştıran, kamu destekli bir platformdur." "DEVTÜRKS is a government-supported platform facilitating international defense cooperation, negotiations, and strategic partnerships between nations." %}
 </p>
-          <p class="lead">We are here to contribute to your cooperations</p>
+          <p class="lead">{% tr "İş birliklerinize katkı sağlamak için buradayız." "We are here to contribute to your cooperations." %}</p>
 
           <div class="d-flex justify-content-center gap-4 mt-4">
-            <a class="btn btn-danger mx-2" href="{% url 'store' %}">LET'S BEGIN</a>
-            <a class="btn btn-danger mx-2" href="{% url 'about' %}">WE SUPPORTED BY</a>
+            <a class="btn btn-danger mx-2" href="{% url 'store' %}">{% tr 'BAŞLAYALIM' "LET'S BEGIN" %}</a>
+            <a class="btn btn-danger mx-2" href="{% url 'about' %}">{% tr "DESTEKÇİLERİMİZ" "WE ARE SUPPORTED BY" %}</a>
           </div>
         </div>
       </div>
@@ -51,17 +51,17 @@
       <div class="col-6 col-md-4">
         <div class="product-card">
           <a href="{{ product.get_url }}" class="img-wrap">
-            <img src="{{ product.images.url }}" alt="{{ product.product_name }}">
+            <img src="{{ product.images.url }}" alt="{{ product.product_name|product_title }}">
           </a>
 
           <div class="info-wrap">
             <h5 class="title">
-              <a href="{{ product.get_url }}">{{ product.product_name }}</a>
+              <a href="{{ product.get_url }}">{{ product.product_name|product_title }}</a>
             </h5>
 
             <div class="d-flex gap-2 mt-2">
-              <a href="{% url 'add_cart' product.id %}" class="btn btn-danger btn-sm w-100">Add to contract</a>
-              <a href="{{ product.get_url }}" class="btn btn-outline-dark btn-sm w-100">View Detail</a>
+              <a href="{% url 'add_cart' product.id %}" class="btn btn-danger btn-sm w-100">{% tr "Listeye Ekle" "Add to contract" %}</a>
+              <a href="{{ product.get_url }}" class="btn btn-outline-dark btn-sm w-100">{% tr "Detay" "View Detail" %}</a>
             </div>
           </div>
         </div>
@@ -118,6 +118,7 @@
   text-align: center;
 }
 
+.title { min-height: 2.6rem; display:flex; align-items:center; justify-content:center; }
 .title a {
   color: #000;
   font-weight: 600;
