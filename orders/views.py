@@ -84,7 +84,7 @@
 #         send_email = EmailMessage(mail_subject, message, to=[to_email])
 #         send_email.send()
 
-#         messages.success(request, "Siparişiniz başarıyla oluşturuldu.")
+#         messages.success(request, "Talebiniz başarıyla alındı." if get_lang(request) == "tr" else "Your request was received.")
 #         return redirect('order_complete')
 
 #     return redirect('checkout')
@@ -102,6 +102,7 @@ from django.contrib import messages
 from django.template.loader import render_to_string
 from django.core.mail import EmailMessage
 from django.conf import settings
+from b2b.i18n import get_lang
 
 
 def place_order(request, total=0, quantity=0):
@@ -178,7 +179,7 @@ def place_order(request, total=0, quantity=0):
             except Exception as e:
                 print("Prod’da email gönderilemedi:", e)
 
-            messages.success(request, "Siparişiniz başarıyla oluşturuldu.")
+            messages.success(request, "Talebiniz başarıyla alındı." if get_lang(request) == "tr" else "Your request was received.")
             return redirect('order_complete')
 
     return redirect('checkout')

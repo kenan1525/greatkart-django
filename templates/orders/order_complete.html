@@ -1,15 +1,15 @@
 {% extends "base.html" %}
-{% load static  %}
+{% load static %}{% load b2b_i18n %}
 
 
 {% block content %}
 
 <div class="container" style="margin-top: 50px;">
     <center><i class="fas fa-check-circle" style="font-size: 72px;margin-bottom: 20px;color: #28A745;"></i></center>
-    <h2 class="text-center">"Thank you! Your order was placed successfully."</h2>
+    <h2 class="text-center">{% tr "Teşekkürler! Talebiniz başarıyla alındı." "Thank you! Your request was received successfully." %}</h2>
 	<br>
 	<div class="text-center">
-		<a href="{% url 'store' %}" class="btn btn-success">Order more</a>
+		<a href="{% url 'store' %}" class="btn btn-success">{% tr "Yeni talep oluştur" "Create another request" %}</a>
 	</div>
 </div>
 

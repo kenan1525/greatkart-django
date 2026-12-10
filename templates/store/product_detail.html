@@ -51,14 +51,14 @@
     
     {% else %}
 	{% if in_cart %}
-	<a href="#" class="btn  btn-success"> <span class="text">{% tr "Listeye eklendi" "Added to contract" %}</span> <i class="fas fa-check"></i>  </a>
+	<a href="#" class="btn  btn-success"> <span class="text">{% tr "RFQ listesine eklendi" "Added to RFQ list" %}</span> <i class="fas fa-check"></i>  </a>
 
-		<a href="{% url 'cart' %}" class="btn  btn-outline-primary"> <span class="text">{% tr "Listeyi görüntüle" "View contract" %}</span> <i class="fas fa-eye"></i>  </a>
+		<a href="{% url 'cart' %}" class="btn  btn-outline-primary"> <span class="text">{% tr "RFQ listesini görüntüle" "View RFQ list" %}</span> <i class="fas fa-eye"></i>  </a>
 
 	{% else %}
 	
     
-	<a href="{% url 'add_cart' single_product.id %}" class="btn  btn-danger"> <span class="text">{% tr "Listeye Ekle" "Add to contract" %}</span> <i class="fa fa-list fa-lg"></i>  </a>
+	<a href="{% url 'b2b:rfq_new' %}?product={{ single_product.product_name|urlencode }}" class="btn  btn-danger"> <span class="text">{% tr "RFQ'ya Ekle" "Add to RFQ" %}</span> <i class="fa fa-list fa-lg"></i>  </a>
 	{% endif %}
     {% endif %}
 </article> <!-- product-info-aside .// -->

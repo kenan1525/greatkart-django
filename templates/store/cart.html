@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static  %}
+{% load static %}{% load b2b_i18n %}
 
 {% block content %}
 <section class="section-content padding-y bg">
@@ -7,11 +7,11 @@
 
 <!-- ============================ COMPONENT 1 ================================= -->
 {% if not cart_items %}
-<h2 class="text-center">Your Contract is Empty</h2>
+<h2 class="text-center">{% tr "RFQ listeniz boş" "Your RFQ list is empty" %}</h2>
 <br>
 <div class="text-center">
-<a href="{% url 'store' %}" class="btn btn-primary">Continue Searching</a>
-
+<a href="{% url 'store' %}" class="btn btn-primary">{% tr "Ürünlere Göz At" "Browse Products" %}</a>
+</div>
 
 {% else %}
 
@@ -21,9 +21,9 @@
 <table class="table table-borderless table-shopping-cart">
 <thead class="text-muted">
 <tr class="small text-uppercase">
-  <th scope="col">Product</th>
-  <th scope="col" width="120">Quantity</th>
-  <th scope="col" width="120">Stok</th>
+  <th scope="col">{% tr "Ürün" "Product" %}</th>
+  <th scope="col" width="120">{% tr "Miktar" "Quantity" %}</th>
+  <th scope="col" width="120">{% tr "Durum" "Availability" %}</th>
   <th scope="col" class="text-right" width="200"> </th>
 </tr>
 </thead>
@@ -36,7 +36,7 @@
 		<figure class="itemside align-items-center">
 			<div class="aside"><img src="{{ cart_item.product.images.url}}" class="img-sm"></div>
 			<figcaption class="info">
-				<a href="{{ cart_item.product.get_url }}" class="title text-dark">{{cart_item.product.product_name}}</a>
+				<a href="{{ cart_item.product.get_url }}" class="title text-dark">{{ cart_item.product.product_name|product_title }}</a>
 				{% comment %} <p class="text-muted small">color: 25 Mpx <br> Brand: Size</p> {% endcomment %}
 			</figcaption>
 		</figure>
@@ -61,13 +61,13 @@
 			{% comment %} {{cart_item.sub_total}} {% endcomment %}
 			</var> 
 			<small class="text-muted">
-			Avilable
+			{% tr "Mevcut" "Available" %}
 			 {% comment %} {{cart_item.product.price}}  {% endcomment %}
 			 </small> 
 		</div> <!-- price-wrap .// -->
 	</td>
 	<td class="text-right"> 
-	<a href="{% url 'remove_cart_item' cart_item.product.id %}" class="btn btn-danger"> Remove</a>
+	<a href="{% url 'remove_cart_item' cart_item.product.id %}" class="btn btn-danger"> {% tr "Kaldır" "Remove" %}</a>
 	</td>
 </tr>
 
@@ -97,8 +97,8 @@
 			<p class="text-center mb-3">
 				<img src="{% static './images/misc/payments.png' %}" height="26">
 			</p> {% endcomment %}
-			<a href="{% url 'checkout' %}" class="btn btn-primary btn-block"> Checkout </a>
-			<a href="{% url 'store' %}" class="btn btn-light btn-block">Continue Searching</a>
+			<a href="{% url 'checkout' %}" class="btn btn-primary btn-block"> {% tr "RFQ Gönderimine Geç" "Proceed to RFQ" %} </a>
+			<a href="{% url 'store' %}" class="btn btn-light btn-block">{% tr "Ürünlere Göz At" "Browse Products" %}</a>
 		</div> <!-- card-body.// -->
 		</div> <!-- card.// -->
 

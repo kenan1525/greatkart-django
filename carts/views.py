@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 
+from b2b.i18n import get_lang
 from store.models import Product
 from .models import Cart, CartItem
 from .utils import get_or_create_cart
@@ -106,7 +107,7 @@ def checkout(request):
     cart_items = _get_cart_items(request).filter(user=request.user)
 
     if not cart_items.exists():
-        messages.warning(request, "Sepetiniz boş.")
+        messages.warning(request, "RFQ listeniz boş." if get_lang(request) == "tr" else "Your RFQ list is empty.")
         return redirect('store')
 
     total = sum(item.product.price * item.quantity for item in cart_items)

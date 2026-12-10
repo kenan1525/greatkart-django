@@ -51,7 +51,8 @@ def rfq_new(request):
             request.session["b2b_last_rfq"] = rfq.reference
             return redirect("b2b:rfq_thanks")
     else:
-        form = SourcingRequestForm(lang=lang)
+        product = request.GET.get("product", "").strip()[:200]
+        form = SourcingRequestForm(lang=lang, initial={"title": product} if product else None)
     return render(request, "b2b/rfq_form.html", {"form": form})
 
 

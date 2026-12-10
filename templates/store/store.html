@@ -38,7 +38,7 @@
                   </div>
                 </div>
                 <div style="display">
-                  <a href="{% url 'add_cart' product.id %}" class="btn btn-block btn-danger">{% tr "Listeye Ekle" "Add to contract" %}</a>
+                  <a href="{% url 'b2b:rfq_new' %}?product={{ product.product_name|urlencode }}" class="btn btn-block btn-danger">{% tr "RFQ'ya Ekle" "Add to RFQ" %}</a>
                   <a href="{{ product.get_url }}" class="btn btn-block btn-danger">{% tr "Detay" "View Detail" %}</a>
                 </div>
               </figcaption>
